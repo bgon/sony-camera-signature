@@ -23,7 +23,7 @@ app.innerHTML = `
         <span class="footer-links">
           <a href="#specification" id="spec-link">Sony Authenticity Signature 1.0 specification</a>
           <a
-            href="/Sony Authenticity Signature 1.0 - specifications.pdf"
+            href="Sony Authenticity Signature 1.0 - specifications.pdf"
             download="Sony Authenticity Signature 1.0 - specifications.pdf"
             id="spec-pdf-link"
             >(PDF)</a
@@ -33,7 +33,7 @@ app.innerHTML = `
       </div>
   <figure class="top-figure">
       <img
-        src="/approximate_depth_map.png"
+        src="approximate_depth_map.png"
         width="256"
         alt="Approximate depth map from the trailer payload"
       />

@@ -19,8 +19,8 @@ npm run dev
 
 Open the printed URL, then drop a JPEG or MP4 onto the page. Two buttons load the bundled samples:
 
-- **Load JPEG Example** — `public/samples/ILCE-1M2.JPG`
-- **Load MP4 Example** — `public/samples/PXW-Z300.mp4`
+- **Load JPEG Example** — `samples/ILCE-1M2.JPG`
+- **Load MP4 Example** — `samples/PXW-Z300.mp4`
 
 Production build:
 
