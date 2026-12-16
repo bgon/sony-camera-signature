@@ -6,9 +6,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build --outDir docs",
+    "build": "tsc --noEmit && vite build --outDir docs --base=./",
     "build:spec": "node scripts/build-spec.mjs && node scripts/build-pdf.mjs",
-    "preview": "vite preview --outDir docs",
+    "preview": "vite preview --outDir docs --base=./",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
