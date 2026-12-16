@@ -1,0 +1,24 @@
+{
+  "name": "sony-c2pa-signature-inspector",
+  "author": "Bertrand Gondouin",
+  "version": "0.1.0",
+  "description": "TypeScript browser application for inspecting and parsing Sony media signatures client-side.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:spec": "node scripts/build-spec.mjs && node scripts/build-pdf.mjs",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "js-yaml": "^5.6.0",
+    "marked": "^18.4.1",
+    "pdfkit": "^0.21.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}
