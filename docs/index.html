@@ -1,0 +1,1291 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta
+      name="description"
+      content="Inspect Sony Camera Authenticity Solution signatures, C2PA JUMBF metadata and NonRealTimeMeta XML in JPEG and MP4 files."
+    />
+    <title>Sony Camera Authenticity Solution Inspector: C2PA JUMBF metadata and NonRealTimeMeta XML Inspector</title>
+    <script type="module" crossorigin src="/assets/index-NcAMDsa_.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-Cdge9f7b.css">
+  </head>
+  <body>
+
+    <dialog
+      class="spec-modal"
+      id="specification"
+      aria-labelledby="spec-modal-title"
+    >
+      <div class="spec-modal-card">
+        <header class="spec-modal-head">
+          <div class="spec-modal-heading">
+            <h2 class="spec-modal-title" id="spec-modal-title">
+              Sony Authenticity Signature 1.0
+            </h2>
+            <span class="spec-modal-hint"
+              >Reverse-engineered specification · v1.0.0</span
+            >
+          </div>
+          <div class="spec-modal-actions">
+            <a
+              class="button ghost small"
+              href="/Sony Authenticity Signature 1.0 - specifications.pdf"
+              download="Sony Authenticity Signature 1.0 - specifications.pdf"
+              >Download PDF</a
+            >
+            <button class="button ghost small" type="button" id="spec-close">
+              Close
+            </button>
+          </div>
+        </header>
+        <div class="spec-modal-body">
+          <!-- SPEC:START -->
+<div class="spec-layout">
+<aside class="spec-toc" aria-label="Table of contents">
+  <h2 class="spec-toc-title">Table of Contents</h2>
+  <nav id="TOC" class="spec-toc-nav">
+<a class="spec-toc-link spec-toc-depth-1" href="#sony-authenticity-signature-format">Sony Authenticity Signature Format</a>
+<a class="spec-toc-link spec-toc-depth-2" href="#reverse-engineered-specification">Reverse-Engineered Specification</a>
+<a class="spec-toc-link spec-toc-depth-2" href="#1-introduction">1. Introduction</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#11-overview">1.1. Overview</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#12-scope">1.2. Scope</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#13-technical-overview">1.3. Technical Overview</a>
+<a class="spec-toc-link spec-toc-depth-2" href="#2-glossary">2. Glossary</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#21-introductory-terms">2.1. Introductory terms</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#22-assets-and-content">2.2. Assets and Content</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#23-core-aspects-of-sony-signature">2.3. Core Aspects of Sony signature</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#24-overview">2.4. Overview</a>
+<a class="spec-toc-link spec-toc-depth-2" href="#3-normative-references">3. Normative References</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#31-core-formats">3.1. Core Formats</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#32-schemas">3.2. Schemas</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#33-digital-electronic-signatures">3.3. Digital &amp; Electronic Signatures</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#34-embeddable-formats">3.4. Embeddable Formats</a>
+<a class="spec-toc-link spec-toc-depth-2" href="#4-cryptography">4. Cryptography</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#41-hashing">4.1. Hashing</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#42-digital-signatures">4.2. Digital Signatures</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#43-certificates-and-key-material">4.3. Certificates and Key Material</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#44-signature-scope-and-verification">4.4. Signature Scope and Verification</a>
+<a class="spec-toc-link spec-toc-depth-2" href="#5-container-encodings">5. Container Encodings</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#51-jpeg-app11">5.1. JPEG APP11</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#52-iso-base-media-file-format">5.2. ISO Base Media File Format</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#53-c2pa-manifest-store">5.3. C2PA Manifest Store</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#54-raw-jumbf">5.4. Raw JUMBF</a>
+<a class="spec-toc-link spec-toc-depth-2" href="#6-jumbf-encoding">6. JUMBF Encoding</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#61-box-structure">6.1. Box Structure</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#62-superbox-structure">6.2. Superbox Structure</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#63-description-box">6.3. Description Box</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#64-toggle-flags">6.4. Toggle Flags</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#65-content-boxes">6.5. Content Boxes</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#66-labels">6.6. Labels</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#67-padding">6.7. Padding</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#68-type-uuid-convention">6.8. Type UUID Convention</a>
+<a class="spec-toc-link spec-toc-depth-2" href="#7-sony-type-registry">7. Sony Type Registry</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#71-content-box-tbox-registry">7.1. Content Box TBox Registry</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#72-sony-description-type-and-payload-uuids">7.2. Sony Description Type and Payload UUIDs</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#73-observed-c2pa-and-manifest-uuids">7.3. Observed C2PA and Manifest UUIDs</a>
+<a class="spec-toc-link spec-toc-depth-2" href="#8-sony-signature-graph">8. Sony Signature Graph</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#81-overview">8.1. Overview</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#82-sonysigv1_1-saut">8.2. &quot;sony.sig.v1_1&quot; (SAUT)</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#83-sonyadd_asst_1-sasd">8.3. &quot;sony.add_asst_1&quot; (SASD)</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#84-sonypropertyv1-upt">8.4. &quot;sony.property.v1&quot; (@UPT)</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#85-sonynrt_metav1-nrt">8.5. &quot;sony.nrt_meta.v1&quot; (@NRT)</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#86-sonysig_sony_1-ssif">8.6. &quot;sony.sig_sony_1&quot; (SSIF)</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#87-sonysig_descriptionv1-ssgd">8.7. &quot;sony.sig_description.v1&quot; (SSGD)</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#88-sonysignaturev1-ssig-and-spsg">8.8. &quot;sony.signature.v1&quot; (SSIG) and &quot;SPSG&quot;</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#89-sonycert_sony_1-scif">8.9. &quot;sony.cert_sony_1&quot; (SCIF)</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#810-sonycert_descriptionv1-stcdsctd">8.10. &quot;sony.cert_description.v1&quot; (STCD/SCTD)</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#811-sonycertificatev1-scrt-and-sonyprivate_certv1-spvc">8.11. &quot;sony.certificate.v1&quot; (SCRT) and &quot;sony.private_cert.v1&quot; (SPVC)</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#812-sonyspecific_auth_1-ssat-and-instance-signature-chain">8.12. &quot;sony.specific_auth_1&quot; (SSAT) and Instance Signature Chain</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#813-padding">8.13. Padding</a>
+<a class="spec-toc-link spec-toc-depth-2" href="#9-json-and-xml-payloads">9. JSON and XML Payloads</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#91-sonypropertyv1-json">9.1. &quot;sony.property.v1&quot; JSON</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#92-sonysig_descriptionv1-json">9.2. &quot;sony.sig_description.v1&quot; JSON</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#93-sonycert_descriptionv1-json">9.3. &quot;sony.cert_description.v1&quot; JSON</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#94-sonyprivate_certv1-json">9.4. &quot;sony.private_cert.v1&quot; JSON</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#95-sonyinst_sig_dscpv1-json">9.5. &quot;sony.inst_sig_dscp.v1&quot; JSON</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#96-nonrealtimemeta-xml-nrt-and-mp4-metaxml">9.6. NonRealTimeMeta XML (&quot;@NRT&quot; and MP4 &quot;meta/xml&quot;)</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#97-field-handling-rules">9.7. Field Handling Rules</a>
+<a class="spec-toc-link spec-toc-depth-2" href="#10-c2pa-integration">10. C2PA Integration</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#101-profiles">10.1. Profiles</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#102-assertion-placement">10.2. Assertion Placement</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#103-sonyoriginaldata">10.3. &quot;sony.original.data&quot;</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#104-sonyoriginalsignature">10.4. &quot;sony.original.signature&quot;</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#105-sonypadding">10.5. &quot;sony.padding&quot;</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#106-hash-binding">10.6. Hash Binding</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#107-c2pa-standard-labels">10.7. C2PA Standard Labels</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#108-processing-order">10.8. Processing Order</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#109-independence-of-signatures">10.9. Independence of Signatures</a>
+<a class="spec-toc-link spec-toc-depth-2" href="#11-security-and-privacy-considerations">11. Security and Privacy Considerations</a>
+<a class="spec-toc-link spec-toc-depth-2" href="#12-worked-examples">12. Worked Examples</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#121-minimal-jumbf-record">12.1. Minimal JUMBF Record</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#122-jpeg-app11-single-packet">12.2. JPEG APP11 Single Packet</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#123-jpeg-app11-multi-packet-reassembly">12.3. JPEG APP11 Multi-Packet Reassembly</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#124-iso-bmff-wrapper">12.4. ISO BMFF Wrapper</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#125-signature-description-example">12.5. Signature Description Example</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#126-c2pa-assertion-layout">12.6. C2PA Assertion Layout</a>
+<a class="spec-toc-link spec-toc-depth-2" href="#13-unresolved-items-and-conformance-notes">13. Unresolved Items and Conformance Notes</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#131-unresolved-items">13.1. Unresolved Items</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#132-conformance-guidance">13.2. Conformance Guidance</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#133-compatibility-recommendations">13.3. Compatibility Recommendations</a>
+<a class="spec-toc-link spec-toc-depth-2" href="#14-jpeg-trailer-3d-depth-data">14. JPEG Trailer / 3D Depth Data</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#141-header">14.1. Header</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#142-33x23-record-grid">14.2. 33x23 record grid</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#143-payload-word">14.3. Payload word</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#144-data-after-the-grid">14.4. Data after the grid</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#145-final-depth-visualization">14.5. Final depth visualization</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#146-empirical-depth-approximation-from-trailer-payloads">14.6. Empirical depth approximation from trailer payloads</a>
+<a class="spec-toc-link spec-toc-depth-2" href="#15-legal-interoperability-note">15. Legal &amp; Interoperability Note</a>
+<a class="spec-toc-link spec-toc-depth-3" href="#151-trademarks-affiliation">15.1. Trademarks &amp; Affiliation</a>
+<a class="spec-toc-link spec-toc-depth-2" href="#16-document-history">16. Document History</a>
+  </nav>
+</aside>
+<article class="spec-content prose">
+<h1 id="sony-authenticity-signature-format" class="scroll-mt">Sony Authenticity Signature Format</h1>
+<h2 id="reverse-engineered-specification" class="scroll-mt">Reverse-Engineered Specification</h2>
+<p><strong>Status:</strong> Unofficial, reverse-engineered, and sample-driven. This document is not published, endorsed, or supported by Sony.</p>
+<p><strong>Applies to:</strong> Authenticity signatures produced by Sony cameras and observed in JPEG, ISO Base Media File Format (MP4), and C2PA-wrapped assets.</p>
+<p><strong>License:</strong> This work is licensed under a <a href="http://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International License</a>.</p>
+<p><strong>Conventions:</strong></p>
+<ul>
+<li><strong>[Observed]</strong> means the fact is directly present in at least one sample.</li>
+<li><strong>[Inferred]</strong> means the fact is consistent with the samples and the surrounding standards, but has not been independently confirmed.</li>
+<li><strong>[Unresolved]</strong> means the exact meaning or encoding is not known.</li>
+<li>Hexadecimal byte strings are written as <code>0x...</code>. Offsets and sizes are byte counts unless stated otherwise. Multi-byte integers are big-endian.</li>
+<li><code>MUST</code>, <code>SHOULD</code>, and <code>MAY</code> describe compatibility requirements for a parser that intends to read the observed format. They do not describe requirements imposed by Sony.</li>
+<li>In field tables, <strong>Required</strong> means observed in all samples and expected for compatibility with this version. It is not an official Sony requirement.</li>
+<li>JSON field names and string values are case-sensitive unless noted.</li>
+</ul>
+<hr>
+<h2 id="1-introduction" class="scroll-mt">1. Introduction</h2>
+<h3 id="11-overview" class="scroll-mt">1.1. Overview</h3>
+<p>A Sony authenticity signature is a JUMBF-based record that binds a captured asset to a camera-generated private certificate and one or more ECDSA or RSA signatures. It is designed to travel with the asset, rather than being stored only in a remote service.</p>
+<p>Two deployment profiles are observed:</p>
+<ol>
+<li><strong>Standalone Sony signature.</strong> The Sony JUMBF record is carried directly by the asset, for example in a JPEG APP11 marker segment or an ISO BMFF <code>uuid</code> box.</li>
+<li><strong>C2PA-wrapped Sony signature.</strong> The Sony record is carried inside a C2PA manifest as the assertion <code>sony.original.signature</code>, alongside optional original asset bytes in <code>sony.original.data</code> and optional zero padding in <code>sony.padding</code>.</li>
+</ol>
+<p>When present, <code>sony.original.data</code> has a <strong>Standalone Sony signature</strong> JUMBF record. Its presence allows a verifier to verify the original camera signature even after the current asset has been edited.</p>
+<p>The record describes its own signature algorithm and certificate path, hashes defined target areas of the asset, and carries a private certificate with encrypted key material. The exact byte stream that is signed is not fully resolved in this document.</p>
+<h3 id="12-scope" class="scroll-mt">1.2. Scope</h3>
+<p>This document covers:</p>
+<ul>
+<li>Container framing for JPEG APP11, ISO BMFF <code>uuid</code> boxes, raw JUMBF, and C2PA manifest stores.</li>
+<li>JUMBF box and description-box encoding as used by Sony.</li>
+<li>The observed Sony type UUID registry, labels, toggles, and box hierarchy.</li>
+<li>The observed JSON and XML payloads, including MP4 <code>NonRealTimeMeta</code> XML.</li>
+<li>The observed cryptographic parameters: SHA-256 with ECDSA P-256 or RSA.</li>
+<li>C2PA placement of the Sony original-data and original-signature assertions.</li>
+<li>Parsing guidance, security considerations, and unresolved items.</li>
+</ul>
+<p>This document does <strong>not</strong> provide:</p>
+<ul>
+<li>An official Sony specification or a statement of Sony policy.</li>
+<li>A complete verification algorithm, because the exact signed byte stream and key-recovery procedure are unresolved.</li>
+<li>A complete description of C2PA. C2PA claims, COSE signatures, and hash assertions are external standards and are only described where needed to locate Sony data.</li>
+<li>A complete schema for Sony NonRealTimeMeta XML.</li>
+<li>A trust-anchor list, revocation mechanism, or certificate-policy statement.</li>
+</ul>
+<h3 id="13-technical-overview" class="scroll-mt">1.3. Technical Overview</h3>
+<p>The format has four logical layers:</p>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Layer</th><th scope="col">Purpose</th><th scope="col">Examples</th></tr></thead>
+<tbody><tr><td>Container</td><td>Carries a serialized JUMBF record in the asset</td><td>JPEG APP11, ISO BMFF <code>uuid</code></td></tr><tr><td>JUMBF</td><td>Provides typed boxes, labels, and nesting</td><td><code>jumb</code>, <code>jumd</code>, <code>json</code>, <code>xml </code>, <code>uuid</code>, <code>bfdb</code>/<code>bidb</code></td></tr><tr><td>Sony signature graph</td><td>Organizes assertions, signature, certificate, and instance data</td><td><code>sony.sig.v1_1</code>, <code>sony.sig_sony_1</code>, <code>sony.cert_sony_1</code></td></tr><tr><td>Cryptographic payloads</td><td>Hashes, signatures, certificate material</td><td><code>areahash</code>, <code>SPSG</code>, <code>SISG</code>, <code>EPKY</code>, <code>SPCT</code></td></tr></tbody>
+</table>
+</div>
+<p>A standalone signature has the following high-level shape:</p>
+<pre><code class="language-text">sony.sig.v1_1
+├── sony.add_asst_1
+│   ├── sony.property.v1              (JSON)
+│   └── sony.nrt_meta.v1              (JSON, optional)
+├── sony.sig_sony_1
+│   ├── sony.sig_description.v1       (JSON)
+│   └── sony.signature.v1
+│       └── uuid SPSG                 (64-byte ECDSA / 512-byte RSA)
+├── sony.cert_sony_1
+│   ├── sony.cert_description.v1      (JSON)
+│   └── sony.certificate.v1
+│       └── sony.private_cert.v1      (JSON)
+│           ├── uuid EPKY             (192-byte ECDSA / 800-byte RSA)
+│           └── uuid SPCT             (256 bytes)
+└── sony.specific_auth_1
+    └── sony.inst_sig.v1
+        └── sony.inst_sig_info_1
+            ├── sony.inst_sig_dscp.v1 (JSON)
+            └── sony.inst_signature.v1
+                └── uuid SISG         (64-byte ECDSA / 512-byte RSA)
+</code></pre>
+<p>In the C2PA profile, this graph is serialized as a JUMBF box and placed inside the assertion <code>sony.original.signature</code>. The original asset bytes may be stored in <code>sony.original.data</code>. The C2PA manifest itself is independently signed and hashed; the Sony signature and the C2PA signature are separate signatures.</p>
+<hr>
+<h2 id="2-glossary" class="scroll-mt">2. Glossary</h2>
+<h3 id="21-introductory-terms" class="scroll-mt">2.1. Introductory terms</h3>
+<p><strong>Asset.</strong> The file or media object being signed. In this document, an asset is a JPEG image, an ISO BMFF file, or a raw JUMBF payload.</p>
+<p><strong>Box.</strong> A length-prefixed structure consisting of a 32-bit or 64-bit length (<code>LBox</code>), a four-character type (<code>TBox</code>), and a payload. ISO BMFF and JUMBF both use boxes.</p>
+<p><strong>JUMBF.</strong> JPEG Universal Metadata Box Format, defined by ISO/IEC 19566-5. JUMBF provides a superbox with a description box and one or more content boxes.</p>
+<p><strong>Superbox.</strong> A JUMBF box whose type is <code>jumb</code>. It contains one <code>jumd</code> description box followed by content boxes.</p>
+<p><strong>Description box.</strong> A JUMBF box whose type is <code>jumd</code>. It declares the superbox&#39;s 16-byte type UUID, toggle flags, label, and optional identification or private fields.</p>
+<p><strong>Content box.</strong> A box inside a superbox. Its type may be <code>json</code>, <code>xml </code>, <code>uuid</code>, <code>cbor</code>, <code>jumb</code>, <code>bfdb</code>, <code>bidb</code>, <code>brob</code>, or another registered type.</p>
+<p><strong><code>LBox</code>.</strong> The box length field. A value of <code>0</code> means the box extends to the end of the enclosing data. A value of <code>1</code> means a 64-bit length follows the type field.</p>
+<p><strong><code>TBox</code>.</strong> The four-byte box type. JUMBF types are ASCII; Sony description types use a 16-byte UUID instead.</p>
+<p><strong>Type UUID.</strong> The 16-byte identifier in a <code>jumd</code> description box. Sony types use the suffix <code>7afe-11eb-830a-cc308011e074</code>; C2PA and ISO types use registered suffixes.</p>
+<p><strong>Label.</strong> A null-terminated UTF-8 string in the description box. Sony labels are dotted lowercase names such as <code>sony.sig.v1_1</code>. C2PA labels may be dotted names or URNs.</p>
+<p><strong>Toggle.</strong> A one-byte flags field in the description box. It indicates whether a label, ID, signature, or private field is present, and whether the box is requestable.</p>
+<p><strong>UUID.</strong> A 128-bit identifier. In this document, UUIDs in box headers are shown in canonical 8-4-4-4-12 form.</p>
+<p><strong>Area hash.</strong> A SHA-256 digest of a byte range or a JUMBF target, stored as a hexadecimal string in the signature description.</p>
+<p><strong>Target area.</strong> A byte range or JUMBF path whose contents are hashed. Target areas let the signature bind to the asset and to selected metadata without hashing the whole file.</p>
+<p><strong>Instance signature.</strong> A second, smaller signature carried under <code>sony.specific_auth_1</code>. Its purpose and exact signed data are unresolved.</p>
+<h3 id="22-assets-and-content" class="scroll-mt">2.2. Assets and Content</h3>
+<p><strong>Original asset.</strong> The bytes of the original <code>MPF</code> Large Thumbnail (Full HD) that the camera signed, before later edits. In C2PA-wrapped JPEG, the original JPEG may be carried in <code>sony.original.data</code>.</p>
+<p><strong>Original signature.</strong> The serialized <code>sony.sig.v1_1</code> JUMBF record that was generated for the original asset. In C2PA-wrapped files it is carried in <code>sony.original.signature</code>.</p>
+<p><strong>C2PA assertion.</strong> A named JUMBF object inside a C2PA manifest. Sony assertions are placed under <code>c2pa.assertions</code>.</p>
+<p><strong>C2PA claim.</strong> The CBOR-encoded statement that lists assertions and binds them to a manifest.</p>
+<p><strong>Manifest store.</strong> The top-level C2PA JUMBF object labelled <code>c2pa</code>, containing one or more manifests, their assertions, claims, signatures, and optional padding.</p>
+<p><strong>NonRealTimeMeta (NRT).</strong> Sony XML metadata describing recording parameters, device, duration, timecode, and related production information. It is not itself a signature.</p>
+<p><strong>Thumbnail.</strong> In C2PA, a JPEG thumbnail stored in a <code>bfdb</code>/<code>bidb</code> pair under a label such as <code>c2pa.thumbnail.claim.jpeg</code>.</p>
+<p><strong>Padding.</strong> Zero bytes used to reserve space or align a structure. Padding is ignored by parsers. <code>sony.padding</code> is an explicit C2PA assertion for padding.</p>
+<h3 id="23-core-aspects-of-sony-signature" class="scroll-mt">2.3. Core Aspects of Sony signature</h3>
+<p><strong>Camera-generated binding.</strong> The primary signature is generated by the camera. The private certificate&#39;s issuer and subject fields identify the camera family and model. Whether the private key is hardware-backed is <strong>[Inferred]</strong> but not proven.</p>
+<p><strong>Private certificate.</strong> The certificate is not encoded as an X.509 DER certificate. It is a JSON description followed by encrypted key and certificate blobs. <code>certificate_format</code> is <code>private</code>.</p>
+<p><strong>Target-area hashing.</strong> The signature description lists target areas and their SHA-256 hashes. A verifier must reconstruct the same byte ranges or JUMBF targets and compare the hashes before trusting the signature.</p>
+<p><strong>Independent C2PA signature.</strong> When the asset is C2PA-wrapped, the C2PA claim and C2PA signature are separate from the Sony signature. The Sony signature is carried as an assertion so that the original camera attestation survives the C2PA packaging.</p>
+<p><strong>Offline and online verification.</strong> Some checks, such as target-area hashing and ECDSA/RSA verification, can be performed offline if the public key can be recovered. Certificate trust, key decryption, and revocation may require a Sony service. The split is <strong>[Unresolved]</strong>.</p>
+<p><strong>Instance signature.</strong> The <code>sony.specific_auth_1</code> branch carries a second signature (64-byte ECDSA or 512-byte RSA) and a separate description. It may bind instance-specific or real-time data. Its exact role is <strong>[Unresolved]</strong>.</p>
+<h3 id="24-overview" class="scroll-mt">2.4. Overview</h3>
+<p>The following table summarizes the layers and their responsibilities:</p>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Layer</th><th scope="col">What it establishes</th><th scope="col">What it does not establish</th></tr></thead>
+<tbody><tr><td>Container</td><td>Where the JUMBF bytes are stored</td><td>That the bytes are authentic</td></tr><tr><td>JUMBF</td><td>Box boundaries, types, and labels</td><td>That the labels are truthful</td></tr><tr><td>Sony graph</td><td>Which assertion, signature, and certificate belong together</td><td>That the signature is valid</td></tr><tr><td>Hashes and signatures</td><td>Integrity of selected target areas under a key</td><td>Trust in the key or certificate chain</td></tr><tr><td>C2PA</td><td>Separate provenance claim and signature</td><td>That the Sony signature is valid</td></tr></tbody>
+</table>
+</div>
+<p>A parser should preserve unknown boxes and fields. A verifier should treat missing or unknown data as a reason to reduce confidence, not as a reason to silently accept the asset.</p>
+<hr>
+<h2 id="3-normative-references" class="scroll-mt">3. Normative References</h2>
+<p>This document is reverse-engineered and is not itself a normative standard. The following references are the baselines used to interpret the observed structures. Where a reference and an observation disagree, the observation in this document takes precedence for Sony-specific behavior, and the discrepancy is noted.</p>
+<h3 id="31-core-formats" class="scroll-mt">3.1. Core Formats</h3>
+<ul>
+<li><strong>ISO/IEC 19566-5</strong>, <em>JPEG universal metadata box format — JUMBF</em>. Defines JUMBF boxes, description boxes, content types, labels, and toggles.</li>
+<li><strong>ISO/IEC 14496-12</strong>, <em>ISO base media file format, commonly abbreviated as ISOBMFF</em>. Defines the box structure and <code>uuid</code> boxes used by MP4.</li>
+<li><strong>ISO/IEC 10918-1</strong>, <em>Digital compression and coding of continuous-tone still images: Requirements and guidelines</em>. Defines JPEG markers, including APP11.</li>
+</ul>
+<h3 id="32-schemas" class="scroll-mt">3.2. Schemas</h3>
+<ul>
+<li><strong>RFC 8259</strong>, <em>The JavaScript Object Notation (JSON) Data Interchange Format</em>.</li>
+<li><strong>XML 1.0</strong>, <em>Extensible Markup Language</em>, and <strong>Namespaces in XML</strong>.</li>
+<li>Sony <strong>NonRealTimeMeta</strong> XML namespace : <code>urn:schemas-professionalDisc:nonRealTimeMeta:ver.2.20</code>.</li>
+<li>Sony <strong>lib</strong> XML namespace: <code>urn:schemas-professionalDisc:lib:ver.2.10</code>.</li>
+<li>C2PA assertion and claim schemas, as published by the Coalition for Content Provenance and Authenticity. Only the placement of Sony assertions is described here.</li>
+</ul>
+<h3 id="33-digital-electronic-signatures" class="scroll-mt">3.3. Digital &amp; Electronic Signatures</h3>
+<ul>
+<li><strong>FIPS 180-4</strong>, <em>Secure Hash Standard</em>, for SHA-256.</li>
+<li><strong>FIPS 186-5</strong>, <em>Digital Signature Standard</em>, for ECDSA and RSA.</li>
+<li><strong>SEC 1</strong>, <em>Elliptic Curve Cryptography</em>, for the P-256 / <code>secp256r1</code> curve.</li>
+<li><strong>C2PA Technical Specification</strong>, for the C2PA manifest store, claim, assertion, and signature model.</li>
+</ul>
+<h3 id="34-embeddable-formats" class="scroll-mt">3.4. Embeddable Formats</h3>
+<ul>
+<li><strong>JPEG APP11</strong> marker segments, as used for JUMBF carriage.</li>
+<li><strong>ISO BMFF <code>uuid</code> boxes</strong>, as used for C2PA manifest carriage.</li>
+<li><strong>C2PA JUMBF manifest stores</strong>, for the C2PA-wrapped profile.</li>
+<li><strong>Raw JUMBF</strong>, for standalone serialized records.</li>
+</ul>
+<hr>
+<h2 id="4-cryptography" class="scroll-mt">4. Cryptography</h2>
+<h3 id="41-hashing" class="scroll-mt">4.1. Hashing</h3>
+<p>The observed hash algorithm is <strong>SHA-256</strong>, producing a 32-byte digest.</p>
+<ul>
+<li><strong>Area hashes.</strong> Each target area in <code>sony.sig_description.v1</code> contains an <code>areahash</code> value. Observed values are strings of the form <code>0x</code> followed by 64 hexadecimal digits. <strong>[Observed]</strong></li>
+<li><strong>Public-key hash.</strong> The private certificate may contain <code>individual_pubkey_hash</code>. Observed values are strings of the form <code>0x</code> followed by 64 hexadecimal digits. This is consistent with SHA-256 over a public-key encoding. <strong>[Inferred]</strong></li>
+<li><strong>Canonicalization.</strong> For plain byte-range target areas, the hash input is the indicated file byte range. For JUMBF targets, the hash input is the serialized JUMBF target box bytes; across the fixtures the reference implementation verified that <code>sony.add_asst_1</code> and <code>c2pa.hash.data</code> hash the full box including its <code>LBox</code>/<code>TBox</code> header, while MP4 <code>c2pa.hash.bmff.v3</code> targets hash the box payload without the 8-byte header. <strong>[Verified on fixtures]</strong></li>
+</ul>
+<p>The string <code>0x</code> prefix and hexadecimal case vary. Comparisons SHOULD be case-insensitive.</p>
+<h3 id="42-digital-signatures" class="scroll-mt">4.2. Digital Signatures</h3>
+<p>Two signature algorithm variants are observed:</p>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Variant</th><th scope="col"><code>signature_algorithm</code></th><th scope="col" class="text-right"><code>SPSG</code>/<code>SISG</code></th><th scope="col" class="text-right"><code>EPKY</code></th><th scope="col" class="text-right"><code>SPCT</code></th></tr></thead>
+<tbody><tr><td>ECDSA P-256 with SHA-256</td><td><code>ecdsa-with-SHA256</code></td><td class="text-right">64 bytes</td><td class="text-right">192 bytes</td><td class="text-right">256 bytes</td></tr><tr><td>RSA with SHA-256</td><td><code>sha256WithRSAEncryption</code></td><td class="text-right">512 bytes</td><td class="text-right">800 bytes</td><td class="text-right">256 bytes</td></tr></tbody>
+</table>
+</div>
+<ul>
+<li><strong>Primary signature.</strong> <code>sony.signature.v1</code> contains a <code>uuid</code> box of type <code>SPSG</code>. <strong>[Observed]</strong></li>
+<li><strong>Instance signature.</strong> <code>sony.inst_signature.v1</code> contains a <code>uuid</code> box of type <code>SISG</code>. <strong>[Observed]</strong></li>
+<li><strong>Encoding.</strong> The 64-byte ECDSA P-256 signature is consistent with raw <code>r || s</code> (32 bytes each); DER would normally be about 70-72 bytes. The 512-byte RSA signature is consistent with a raw 4096-bit RSA signature. The exact encoding is <strong>[Inferred]</strong>.</li>
+<li><strong>Algorithm fields.</strong> <code>sony.sig_description.v1</code>, <code>sony.cert_description.v1</code>, and <code>sony.inst_sig_dscp.v1</code> carry the same algorithm string in the observed files.</li>
+<li><strong>Signed byte stream.</strong> The data that is hashed and then signed by <code>SPSG</code> is <strong>[Unresolved]</strong>. It likely covers the signature description, the target-area hashes, and selected assertion data, but the exact serialization and domain separation are not known. Do not claim that a signature has been verified merely because a public-key operation succeeds on a guessed byte stream.</li>
+<li><strong>Instance signature input.</strong> The signed data for <code>SISG</code> is <strong>[Unresolved]</strong>.</li>
+</ul>
+<h3 id="43-certificates-and-key-material" class="scroll-mt">4.3. Certificates and Key Material</h3>
+<p><code>sony.private_cert.v1</code> contains a JSON object followed by two <code>uuid</code> content boxes:</p>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Content</th><th scope="col">UUID type</th><th scope="col">Observed payload size</th><th scope="col">Interpretation</th></tr></thead>
+<tbody><tr><td>Encrypted key material</td><td><code>EPKY</code></td><td>192 bytes (ECDSA) or 800 bytes (RSA)</td><td>Opaque. Whether it contains a public key, private key, device key, or a combination is <strong>[Unresolved]</strong>.</td></tr><tr><td>Encrypted certificate material</td><td><code>SPCT</code></td><td>256 bytes</td><td>Opaque. Probably encrypted certificate data.</td></tr></tbody>
+</table>
+</div>
+<p>The JSON object includes an <code>iv</code> field of 32 hexadecimal characters, i.e. 16 bytes. The <code>EPKY</code> and <code>SPCT</code> sizes are multiples of 16. This is consistent with a block cipher, most likely AES in a CBC-like mode, but the algorithm, mode, key derivation, padding, and plaintext structure are all <strong>[Unresolved]</strong>. The RSA fixture uses a larger <code>EPKY</code> payload (800 bytes) but the same 256-byte <code>SPCT</code>.</p>
+<p>The samples do not contain an X.509 DER certificate. The declared <code>certificate_format</code> is <code>private</code>, and the <code>issuer</code> and <code>subject</code> fields are Sony-specific strings. The trust anchor, certificate validity model, and revocation mechanism are not described here.</p>
+<h3 id="44-signature-scope-and-verification" class="scroll-mt">4.4. Signature Scope and Verification</h3>
+<p><code>sony.sig_description.v1</code> provides:</p>
+<ul>
+<li><code>certificate_path</code>: the JUMBF path to the certificate branch. Observed value: <code>self#jumbf=sony.sig.v1_1/sony.cert_sony_1</code>.</li>
+<li><code>target_area_path</code>: an ordered list of target areas, each with <code>offset</code>, <code>size</code>, optional <code>areatype</code>, optional <code>target</code>, and <code>areahash</code>.</li>
+</ul>
+<p>A compatibility verifier should:</p>
+<ol>
+<li>Parse the JUMBF graph and resolve the certificate path.</li>
+<li>Reconstruct each target area exactly as described.</li>
+<li>Hash each target and compare it with <code>areahash</code>.</li>
+<li>Recover or obtain the public key associated with the private certificate.</li>
+<li>Verify <code>SPSG</code> over the correct signed byte stream.</li>
+<li>Treat the result as conditional until the trust anchor and certificate status are checked.</li>
+</ol>
+<p>Steps 4 and 5 cannot be completed from this document alone because the key-recovery and signed-byte-stream details are unresolved.</p>
+<p>For C2PA-wrapped assets, the target areas refer to C2PA assertion paths such as <code>c2pa.hash.data</code> or <code>c2pa.hash.bmff.v3</code>, plus the Sony assertion bundle. The Sony signature therefore binds to the C2PA hash assertion as well as to selected asset bytes. The C2PA claim and C2PA signature must be verified separately.</p>
+<hr>
+<h2 id="5-container-encodings" class="scroll-mt">5. Container Encodings</h2>
+<h3 id="51-jpeg-app11" class="scroll-mt">5.1. JPEG APP11</h3>
+<h4 id="511-marker-and-packet-layout" class="scroll-mt">5.1.1. Marker and packet layout</h4>
+<p>Sony and C2PA JUMBF data is carried in JPEG APP11 markers (<code>0xFFEB</code>). The observed APP11 payload has the following layout:</p>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Offset</th><th scope="col">Size</th><th scope="col">Field</th><th scope="col">Description</th></tr></thead>
+<tbody><tr><td>0</td><td>2</td><td><code>JP</code></td><td>ASCII <code>0x4A 0x50</code>, identifying a JUMBF packet.</td></tr><tr><td>2</td><td>2</td><td>Instance number</td><td>Big-endian. Distinguishes independent JUMBF payloads in the same file.</td></tr><tr><td>4</td><td>4</td><td>Packet sequence</td><td>Big-endian. Orders fragments of one instance.</td></tr><tr><td>8</td><td>variable</td><td>Fragment</td><td>JUMBF bytes, possibly only a fragment of the serialized payload.</td></tr></tbody>
+</table>
+</div>
+<p>The APP11 segment length includes the two-byte marker length field and the payload. A parser should use the JPEG segment length to bound each fragment.</p>
+<h4 id="512-single-packet-and-multi-packet-records" class="scroll-mt">5.1.2. Single-packet and multi-packet records</h4>
+<ul>
+<li><strong>Single packet.</strong> One APP11 instance may contain the complete JUMBF record. The fragment starts with the JUMBF <code>LBox</code> and <code>TBox</code>.</li>
+<li><strong>Multiple packets.</strong> When the serialized JUMBF record exceeds the APP11 payload limit, it is split across packets. In the observed C2PA files, each fragment after the first repeats the 8-byte JUMBF header (<code>LBox</code> + <code>jumb</code>). If the top-level box uses an XLBox, the repeated header is 16 bytes. Reassembly therefore uses the first fragment in full and, for each subsequent fragment, strips the repeated header only when it matches the first fragment&#39;s header bytes.</li>
+<li><strong>Trailing padding.</strong> A fragment may contain bytes after the end of the JUMBF box. Reassembly should use the JUMBF <code>LBox</code> to determine the logical end and should tolerate trailing zero bytes.</li>
+</ul>
+<h4 id="513-instance-and-sequence-rules" class="scroll-mt">5.1.3. Instance and sequence rules</h4>
+<p>A parser should group fragments by instance number, sort by packet sequence, and reassemble each instance independently. Gaps, duplicates, or inconsistent repeated headers should produce a warning and should not be silently repaired.</p>
+<h3 id="52-iso-base-media-file-format" class="scroll-mt">5.2. ISO Base Media File Format</h3>
+<p>ISO BMFF files (MP4 and related formats) store JUMBF data in <code>uuid</code> boxes. The observed C2PA manifest store uses a <code>uuid</code> box with UUID:</p>
+<pre><code class="language-text">d8fec3d6-1b0e-483c-9297-5828877ec481
+</code></pre>
+<p>The payload of the C2PA <code>uuid</code> box begins with a 21-byte prefix before the JUMBF <code>LBox</code>:</p>
+<pre><code class="language-text">00 00 00 00 6d 61 6e 69 66 65 73 74 00 00 00 00 00 00 00 00 00
+</code></pre>
+<p>In text form, the prefix is:</p>
+<ul>
+<li>4 zero bytes;</li>
+<li>the ASCII string <code>manifest</code> (8 bytes);</li>
+<li>9 zero bytes.</li>
+</ul>
+<p>The JUMBF superbox follows immediately.</p>
+<p>The prefix is <strong>[Observed]</strong>; its exact semantic meaning is <strong>[Unresolved]</strong>. A parser should not require the prefix to be exactly this value. Instead, it should scan the <code>uuid</code> payload for a valid <code>jumb</code> box and validate the <code>LBox</code> before parsing.</p>
+<p>ISO BMFF boxes can be nested.</p>
+<h4 id="521-mp4-meta-and-nonrealtimemeta" class="scroll-mt">5.2.1 MP4 meta and NonRealTimeMeta</h4>
+<p>The MP4 <code>meta</code> box is a FullBox with following observed children:</p>
+<ul>
+<li><code>hdlr</code> </li>
+<li><code>iinf</code> </li>
+<li><code>iloc</code> </li>
+<li><code>idat</code></li>
+<li><code>xml </code></li>
+</ul>
+<p>The <code>xml </code> payload contains four version/flags bytes followed by an XML document whose root element is <code>NonRealTimeMeta</code>:</p>
+<p>The MP4 <code>meta/xml</code> copy and the C2PA <code>sony.nrt_meta.v1</code> assertion are not byte-identical.</p>
+<h3 id="53-c2pa-manifest-store" class="scroll-mt">5.3. C2PA Manifest Store</h3>
+<p>In the C2PA-wrapped profile, the outermost JUMBF object is a superbox with label <code>c2pa</code> and type UUID <code>63327061-0011-0010-8000-00aa00389b71</code>. Its children include a manifest, assertion container, claim, signature, and optional padding.</p>
+<p>Observed structure:</p>
+<pre><code class="language-text">c2pa
+└── urn:uuid:... or urn:c2pa:...
+    ├── c2pa.assertions
+    │   ├── c2pa.actions or c2pa.actions.v2
+    │   ├── c2pa.thumbnail.claim.jpeg
+    │   ├── c2pa.hash.data or c2pa.hash.bmff.v3
+    │   ├── sony.original.data                    (optional)
+    │   └── sony.original.signature
+    ├── c2pa.claim or c2pa.claim.v2
+    └── c2pa.signature
+sony.padding                                      (optional, manifest-store level)
+</code></pre>
+<p>The Sony assertion labels are not Sony type codes. They are C2PA assertion labels whose content boxes carry Sony UUID types:</p>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">C2PA assertion label</th><th scope="col">Content UUID type</th><th scope="col">Payload</th></tr></thead>
+<tbody><tr><td><code>sony.original.data</code></td><td><code>SODA</code></td><td>Original asset bytes (<code>MPF</code> Large Thumbnail (Full HD)).</td></tr><tr><td><code>sony.original.signature</code></td><td><code>SOSI</code></td><td>Serialized <code>sony.sig.v1_1</code> JUMBF, possibly followed by zero padding.</td></tr><tr><td><code>sony.padding</code></td><td><code>SPAD</code></td><td>Zero bytes.</td></tr></tbody>
+</table>
+</div>
+<p>In JPEG, padding appears in two forms:</p>
+<ul>
+<li>An explicit <code>sony.padding</code> assertion at manifest-store level: <code>SPAD</code></li>
+<li>A raw zero-filled tail inside the <code>c2pa</code> superbox after the manifest.</li>
+</ul>
+<p>Both forms are outside the manifest and are not part of the Sony signature graph. The MP4s contain no <code>sony.padding</code> assertion and no raw zero tail inside <code>c2pa</code>.</p>
+<h3 id="54-raw-jumbf" class="scroll-mt">5.4. Raw JUMBF</h3>
+<p>A raw JUMBF input is a serialized <code>jumb</code> superbox, optionally followed by zero padding. The <code>LBox</code> defines the record length. A parser should also accept a concatenation of top-level boxes and scan for the first valid <code>jumb</code> box.</p>
+<hr>
+<h2 id="6-jumbf-encoding" class="scroll-mt">6. JUMBF Encoding</h2>
+<h3 id="61-box-structure" class="scroll-mt">6.1. Box Structure</h3>
+<p>All JUMBF boxes use the ISO BMFF box header:</p>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Offset</th><th scope="col" class="text-right">Size</th><th scope="col">Field</th></tr></thead>
+<tbody><tr><td>0</td><td class="text-right">4</td><td><code>LBox</code></td></tr><tr><td>4</td><td class="text-right">4</td><td><code>TBox</code></td></tr><tr><td>8</td><td class="text-right">variable</td><td>Payload</td></tr></tbody>
+</table>
+</div>
+<p>If <code>LBox</code> is <code>0</code>, the box extends to the end of the enclosing data. If <code>LBox</code> is <code>1</code>, a 64-bit <code>largesize</code> follows <code>TBox</code>, and the payload starts at offset 16.</p>
+<p>A parser MUST validate:</p>
+<ul>
+<li><code>LBox</code> is at least 8, or at least 16 when extended.</li>
+<li>The computed end offset does not exceed the enclosing data.</li>
+<li>Nested boxes do not exceed their parent.</li>
+<li>Recursion depth is bounded.</li>
+</ul>
+<h3 id="62-superbox-structure" class="scroll-mt">6.2. Superbox Structure</h3>
+<p>A JUMBF superbox has <code>TBox</code> equal to ASCII <code>jumb</code>. Its payload consists of:</p>
+<ol>
+<li>Exactly one description box (<code>jumd</code>).</li>
+<li>Zero or more content boxes.</li>
+</ol>
+<p>The description box declares the superbox&#39;s type and label. The content boxes carry the actual data. A superbox may contain another superbox as a content box, producing the Sony hierarchy.</p>
+<h3 id="63-description-box" class="scroll-mt">6.3. Description Box</h3>
+<p>The observed description box layout is:</p>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Offset relative to <code>jumd</code> type</th><th scope="col" class="text-right">Size</th><th scope="col">Field</th><th scope="col">Notes</th></tr></thead>
+<tbody><tr><td>-4</td><td class="text-right">4</td><td><code>LBox</code></td><td>Length of the description box.</td></tr><tr><td>0</td><td class="text-right">4</td><td><code>TBox</code></td><td>ASCII <code>jumd</code>.</td></tr><tr><td>4</td><td class="text-right">16</td><td>Type UUID</td><td>Identifies the superbox type.</td></tr><tr><td>20</td><td class="text-right">1</td><td>Toggle</td><td>Flags.</td></tr><tr><td>21</td><td class="text-right">variable</td><td>Label</td><td>Null-terminated UTF-8, present when the label bit is set.</td></tr><tr><td>variable</td><td class="text-right">variable</td><td>ID</td><td>Optional, when the ID bit is set.</td></tr><tr><td>variable</td><td class="text-right">variable</td><td>Hash/signature</td><td>Optional, 32 bytes when bit 3 is set.</td></tr><tr><td>variable</td><td class="text-right">variable</td><td>Private content box</td><td>Optional, when the private bit is set. Expected to contain salt or IV material. <strong>[Inferred]</strong></td></tr></tbody>
+</table>
+</div>
+<p>Observed samples use a label and no ID or signature field. 
+Sony descriptions typically use a shorter label, for example <code>sony.sig.v1_1</code> (13 bytes plus a NUL).
+No sample exercises the private bit, so the exact private layout is <strong>[Unresolved]</strong>.</p>
+<h3 id="64-toggle-flags" class="scroll-mt">6.4. Toggle Flags</h3>
+<p>The JUMBF toggle bits are:</p>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col" class="text-right">Bit</th><th scope="col" class="text-right">Value</th><th scope="col">Meaning</th><th scope="col">Observed</th></tr></thead>
+<tbody><tr><td class="text-right">0</td><td class="text-right"><code>0x01</code></td><td>Requestable</td><td>C2PA boxes use this bit.</td></tr><tr><td class="text-right">1</td><td class="text-right"><code>0x02</code></td><td>Label present</td><td>Sony and C2PA boxes use this bit.</td></tr><tr><td class="text-right">2</td><td class="text-right"><code>0x04</code></td><td>ID present</td><td>Not observed.</td></tr><tr><td class="text-right">3</td><td class="text-right"><code>0x08</code></td><td>Signature present</td><td>Not observed.</td></tr><tr><td class="text-right">4</td><td class="text-right"><code>0x10</code></td><td>Private</td><td>Not observed in samples.</td></tr><tr><td class="text-right">5-7</td><td class="text-right"><code>0x20</code>-<code>0x80</code></td><td>Reserved</td><td>Not observed.</td></tr></tbody>
+</table>
+</div>
+<p>Observed values:</p>
+<ul>
+<li><strong>Sony:</strong> <code>0x02</code> — label present, not requestable.</li>
+<li><strong>C2PA:</strong> <code>0x03</code> — requestable and label present.</li>
+</ul>
+<p>A parser should tolerate unknown toggle bits, but should not interpret optional fields unless the corresponding bit is set.</p>
+<h3 id="65-content-boxes" class="scroll-mt">6.5. Content Boxes</h3>
+<p>Observed and inferred content box types:</p>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col"><code>TBox</code></th><th scope="col">Hex</th><th scope="col">Meaning</th><th scope="col">Notes</th></tr></thead>
+<tbody><tr><td><code>jumb</code></td><td><code>6a756d62</code></td><td>Nested JUMBF superbox</td><td>Recursive.</td></tr><tr><td><code>json</code></td><td><code>6a736f6e</code></td><td>JSON payload</td><td>UTF-8.</td></tr><tr><td><code>xml </code></td><td><code>786d6c20</code></td><td>XML payload</td><td>Note the trailing space.</td></tr><tr><td><code>uuid</code></td><td><code>75756964</code></td><td>UUID content box</td><td>Payload starts with a 16-byte UUID.</td></tr><tr><td><code>cbor</code></td><td><code>63626f72</code></td><td>CBOR payload</td><td>Used by C2PA.</td></tr><tr><td><code>bfdb</code></td><td><code>62666462</code></td><td>Binary file description</td><td>Composite with <code>bidb</code>. Used by C2PA.</td></tr><tr><td><code>bidb</code></td><td><code>62696462</code></td><td>Binary file data</td><td>Composite with <code>bfdb</code>. Used by C2PA.</td></tr></tbody>
+</table>
+</div>
+<h4 id="651-bfdb-and-bidb-used-by-c2pa" class="scroll-mt">6.5.1. &quot;bfdb&quot; and &quot;bidb&quot; used by C2PA.</h4>
+<p>The <code>bfdb</code>/<code>bidb</code> pair is a composite embedded-file representation:</p>
+<ul>
+<li><code>bfdb</code> box payload: <code>00</code> + MIME type ASCII + <code>00</code>. For example, <code>00 69 6d 61 67 65 2f 6a 70 65 67 00</code> is <code>image/jpeg</code>.</li>
+<li>Immediately after <code>bfdb</code>, a <code>bidb</code> box follows.</li>
+<li>The <code>bidb</code> <code>LBox</code> gives the size of the binary box; its payload is the embedded file bytes.</li>
+<li>The logical content length is the sum of the <code>bfdb</code> and <code>bidb</code> boxes.</li>
+</ul>
+<p>The <code>bfdb</code> content type may also be identified at the description level by the type UUID <code>40cb0c32-bb8a-489d-a70b-2ad6f47f4369</code>, as observed for C2PA thumbnails.</p>
+<h4 id="652-uuid-content-boxes" class="scroll-mt">6.5.2. &quot;uuid&quot; content boxes</h4>
+<p>A <code>uuid</code> content box payload starts with a 16-byte UUID, followed by data. Sony uses this form for <code>SPSG</code>, <code>SISG</code>, <code>EPKY</code>, <code>SPCT</code>, <code>SODA</code>, <code>SOSI</code>, and <code>SPAD</code>.</p>
+<p>Do not confuse the description type UUID, the content-box <code>TBox</code>, and the payload UUID:</p>
+<ul>
+<li>The <code>sony.original.signature</code> superbox has a <code>jumd</code> <strong>description type UUID</strong> of <code>75756964-0011-0010-8000-00aa00389b71</code> (the generic JUMBF <code>uuid</code> type).</li>
+<li>Its single content box has <strong><code>TBox</code></strong> = <code>uuid</code>.</li>
+<li>The content box <strong>payload</strong> starts with a 16-byte Sony UUID such as <code>SOSI</code> (<code>534f5349-7afe-...</code>).</li>
+</ul>
+<p>The body after the Sony UUID depends on the type:</p>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Payload UUID</th><th scope="col">Body</th></tr></thead>
+<tbody><tr><td><code>SPSG</code>, <code>SISG</code></td><td>64-byte ECDSA signature or 512-byte RSA signature, matching the declared algorithm.</td></tr><tr><td><code>EPKY</code></td><td>192 bytes (ECDSA) or 800 bytes (RSA) of encrypted public-key material.</td></tr><tr><td><code>SPCT</code></td><td>256 bytes of encrypted certificate material.</td></tr><tr><td><code>SODA</code></td><td>Original asset bytes; JPEG starts with <code>FF D8</code>.</td></tr><tr><td><code>SOSI</code></td><td>Nested <code>jumb</code> box for <code>sony.sig.v1_1</code>, optionally followed by zero padding.</td></tr><tr><td><code>SPAD</code></td><td>Zero bytes.</td></tr></tbody>
+</table>
+</div>
+<p>Example:</p>
+<pre><code class="language-text">sony.original.signature (JUMBF superbox, description UUID = 75756964-...)
+└── uuid content box (TBox = &#39;uuid&#39;)
+    └── payload UUID = SOSI
+        └── body = sony.sig.v1_1 JUMBF + zero padding
+</code></pre>
+<h3 id="66-labels" class="scroll-mt">6.6. Labels</h3>
+<p>Sony labels use the following pattern:</p>
+<pre><code class="language-text">sony.&lt;component&gt;[.&lt;version&gt;][.&lt;index&gt;]
+</code></pre>
+<p>Observed labels:</p>
+<ul>
+<li><code>sony.sig.v1_1</code></li>
+<li><code>sony.add_asst_1</code></li>
+<li><code>sony.property.v1</code></li>
+<li><code>sony.nrt_meta.v1</code></li>
+<li><code>sony.sig_sony_1</code></li>
+<li><code>sony.sig_description.v1</code></li>
+<li><code>sony.signature.v1</code></li>
+<li><code>sony.cert_sony_1</code></li>
+<li><code>sony.cert_description.v1</code></li>
+<li><code>sony.certificate.v1</code></li>
+<li><code>sony.private_cert.v1</code></li>
+<li><code>sony.specific_auth_1</code></li>
+<li><code>sony.inst_sig.v1</code></li>
+<li><code>sony.inst_sig_info_1</code></li>
+<li><code>sony.inst_sig_dscp.v1</code></li>
+<li><code>sony.inst_signature.v1</code></li>
+</ul>
+<p>C2PA labels include dotted names such as <code>c2pa.assertions</code>, <code>c2pa.claim</code>, <code>c2pa.signature</code>, and URNs such as <code>urn:uuid:...</code> or <code>urn:c2pa:...</code>.</p>
+<p>The reference syntax for a JUMBF path is:</p>
+<pre><code class="language-text">self#jumbf=&lt;label&gt;/&lt;label&gt;/...
+</code></pre>
+<p>Example:</p>
+<pre><code class="language-text">self#jumbf=sony.sig.v1_1/sony.cert_sony_1
+</code></pre>
+<h3 id="67-padding" class="scroll-mt">6.7. Padding</h3>
+<p>Three kinds of padding are observed:</p>
+<ol>
+<li><strong>Trailing zero bytes after the logical end of a JUMBF box.</strong> These may appear inside an APP11 payload or inside a <code>uuid</code> content payload.
+These bytes are not part of the JUMBF box and MUST be ignored when the <code>LBox</code> indicates a shorter length.</li>
+<li><strong>Zero-filled tail inside a superbox.</strong> A parser should skips a zero-filled run after the last child of a superbox.</li>
+<li><strong>Explicit <code>sony.padding</code> assertion.</strong> A C2PA assertion whose content is a <code>SPAD</code> UUID box filled with zeros. This padding is not signed data in the Sony graph; it exists to reserve space.</li>
+</ol>
+<p>A parser should never treat padding as content or as a signature.</p>
+<h3 id="68-type-uuid-convention" class="scroll-mt">6.8. Type UUID Convention</h3>
+<p>Sony description type UUIDs share the suffix:</p>
+<pre><code class="language-text">7afe-11eb-830a-cc308011e074
+</code></pre>
+<p>The first four bytes are the ASCII code. For example:</p>
+<pre><code class="language-text">SAUT = 53 41 55 54
+     → 53415554-7afe-11eb-830a-cc308011e074
+</code></pre>
+<p>C2PA and ISO description type UUIDs use the suffix:</p>
+<pre><code class="language-text">0011-0010-8000-00aa00389b71
+</code></pre>
+<p>Examples:</p>
+<pre><code class="language-text">c2pa = 63327061-0011-0010-8000-00aa00389b71
+c2ma = 63326d61-0011-0010-8000-00aa00389b71
+c2as = 63326173-0011-0010-8000-00aa00389b71
+c2cl = 6332636c-0011-0010-8000-00aa00389b71
+c2cs = 63326373-0011-0010-8000-00aa00389b71
+cbor = 63626f72-0011-0010-8000-00aa00389b71
+uuid = 75756964-0011-0010-8000-00aa00389b71
+</code></pre>
+<p>The C2PA <code>bfdb</code> type is an exception: it uses <code>40cb0c32-bb8a-489d-a70b-2ad6f47f4369</code>.</p>
+<hr>
+<h2 id="7-sony-type-registry" class="scroll-mt">7. Sony Type Registry</h2>
+<h3 id="71-content-box-tbox-registry" class="scroll-mt">7.1. Content Box TBox Registry</h3>
+<p>These are <strong>content-box <code>TBox</code> four-character codes</strong>, not description-box type UUIDs:</p>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col"><code>TBox</code></th><th scope="col">Interpretation</th></tr></thead>
+<tbody><tr><td><code>jumb</code></td><td>Nested JUMBF superbox.</td></tr><tr><td><code>json</code></td><td>UTF-8 JSON payload.</td></tr><tr><td><code>xml </code></td><td>UTF-8 XML payload (trailing space).</td></tr><tr><td><code>uuid</code></td><td>UUID content box: 16-byte UUID + body.</td></tr><tr><td><code>cbor</code></td><td>CBOR payload.</td></tr><tr><td><code>bfdb</code></td><td>Binary file description.</td></tr><tr><td><code>bidb</code></td><td>Binary data payload.</td></tr><tr><td><code>free</code></td><td>Free/padding box; ignored by JUMBF parsing.</td></tr><tr><td><code>skip</code></td><td>Skip/padding box; ignored by JUMBF parsing.</td></tr></tbody>
+</table>
+</div>
+<p>The description type UUID and the content <code>TBox</code> are different fields. For example, a thumbnail assertion has description type UUID <code>40cb0c32-bb8a-489d-a70b-2ad6f47f4369</code> and content boxes <code>bfdb</code> and <code>bidb</code>. Do not construct a type UUID by appending the ISO suffix to a content <code>TBox</code>; Sony description UUIDs use the Sony suffix and a four-character code (section 7.2), while C2PA description UUIDs use the registered C2PA UUIDs (section 7.3).</p>
+<h3 id="72-sony-description-type-and-payload-uuids" class="scroll-mt">7.2. Sony Description Type and Payload UUIDs</h3>
+<p>All entries use the Sony suffix <code>7afe-11eb-830a-cc308011e074</code>.</p>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Code</th><th scope="col">UUID prefix</th><th scope="col">Label</th><th scope="col">Role</th></tr></thead>
+<tbody><tr><td><code>SAUT</code></td><td><code>53415554</code></td><td><code>sony.sig.v1_1</code></td><td>Top-level signature wrapper.</td></tr><tr><td><code>SASD</code></td><td><code>53415344</code></td><td><code>sony.add_asst_1</code></td><td>Sony assertion bundle.</td></tr><tr><td><code>@UPT</code></td><td><code>40555054</code></td><td><code>sony.property.v1</code></td><td>Property JSON.</td></tr><tr><td><code>@NRT</code></td><td><code>404e5254</code></td><td><code>sony.nrt_meta.v1</code></td><td>NonRealTimeMeta XML.</td></tr><tr><td><code>SSIF</code></td><td><code>53534946</code></td><td><code>sony.sig_sony_1</code></td><td>Signature information wrapper.</td></tr><tr><td><code>SSGD</code></td><td><code>53534744</code></td><td><code>sony.sig_description.v1</code></td><td>Signature description JSON.</td></tr><tr><td><code>SSIG</code></td><td><code>53534947</code></td><td><code>sony.signature.v1</code></td><td>Primary signature wrapper.</td></tr><tr><td><code>SCIF</code></td><td><code>53434946</code></td><td><code>sony.cert_sony_1</code></td><td>Certificate information wrapper.</td></tr><tr><td><code>STCD</code></td><td><code>53544344</code></td><td><code>sony.cert_description.v1</code></td><td>Certificate description JSON, JPEG form.</td></tr><tr><td><code>SCTD</code></td><td><code>53435444</code></td><td><code>sony.cert_description.v1</code></td><td>Certificate description JSON, MP4 form.</td></tr><tr><td><code>SCRT</code></td><td><code>53435254</code></td><td><code>sony.certificate.v1</code></td><td>Certificate wrapper.</td></tr><tr><td><code>SPVC</code></td><td><code>53505643</code></td><td><code>sony.private_cert.v1</code></td><td>Private certificate.</td></tr><tr><td><code>SSAT</code></td><td><code>53534154</code></td><td><code>sony.specific_auth_1</code></td><td>Instance-specific authentication.</td></tr><tr><td><code>ISSG</code></td><td><code>49535347</code></td><td><code>sony.inst_sig.v1</code></td><td>Instance signature wrapper.</td></tr><tr><td><code>ISIF</code></td><td><code>49534946</code></td><td><code>sony.inst_sig_info_1</code></td><td>Instance signature information.</td></tr><tr><td><code>ISGD</code></td><td><code>49534744</code></td><td><code>sony.inst_sig_dscp.v1</code></td><td>Instance signature description JSON.</td></tr><tr><td><code>ISIG</code></td><td><code>49534947</code></td><td><code>sony.inst_signature.v1</code></td><td>Instance signature wrapper.</td></tr><tr><td><code>SPSG</code></td><td><code>53505347</code></td><td>—</td><td>Primary signature bytes: 64 bytes (ECDSA) or 512 bytes (RSA).</td></tr><tr><td><code>SISG</code></td><td><code>53495347</code></td><td>—</td><td>Instance signature bytes: 64 bytes (ECDSA) or 512 bytes (RSA).</td></tr><tr><td><code>EPKY</code></td><td><code>45504b59</code></td><td>—</td><td>Encrypted key material: 192 bytes (ECDSA) or 800 bytes (RSA).</td></tr><tr><td><code>SPCT</code></td><td><code>53504354</code></td><td>—</td><td>Encrypted certificate material, 256 bytes.</td></tr><tr><td><code>SODA</code></td><td><code>534f4441</code></td><td>—</td><td>Original asset data.</td></tr><tr><td><code>SOSI</code></td><td><code>534f5349</code></td><td>—</td><td>Original signature JUMBF.</td></tr><tr><td><code>SPAD</code></td><td><code>53504144</code></td><td>—</td><td>Padding bytes.</td></tr></tbody>
+</table>
+</div>
+<p>Notes:</p>
+<ul>
+<li><code>STCD</code> and <code>SCTD</code> encode the same label <code>sony.cert_description.v1</code>. JPEGs use <code>STCD</code>; MP4s use <code>SCTD</code>. A parser should accept both.</li>
+<li><code>@NRT</code> (<code>sony.nrt_meta.v1</code>) is present in MP4s and absent from JPEGs.</li>
+<li><code>SPSG</code>, <code>SISG</code>, <code>EPKY</code>, <code>SPCT</code>, <code>SODA</code>, <code>SOSI</code>, and <code>SPAD</code> are leaf <code>uuid</code> content-box payload UUIDs, not description type UUIDs. They have no labels of their own.</li>
+</ul>
+<h3 id="73-observed-c2pa-and-manifest-uuids" class="scroll-mt">7.3. Observed C2PA and Manifest UUIDs</h3>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Type</th><th scope="col">UUID / suffix</th><th scope="col">Label/role</th></tr></thead>
+<tbody><tr><td><code>c2pa</code></td><td><code>63327061</code></td><td>Manifest store.</td></tr><tr><td><code>c2ma</code></td><td><code>63326d61</code></td><td>Manifest.</td></tr><tr><td><code>c2as</code></td><td><code>63326173</code></td><td>Assertion container.</td></tr><tr><td><code>c2cl</code></td><td><code>6332636c</code></td><td>Claim.</td></tr><tr><td><code>c2cs</code></td><td><code>63326373</code></td><td>Claim signature.</td></tr><tr><td><code>cbor</code></td><td><code>63626f72</code></td><td>CBOR content.</td></tr><tr><td><code>uuid</code></td><td><code>75756964</code></td><td>UUID content.</td></tr><tr><td><code>bfdb</code></td><td><code>40cb0c32-bb8a-489d-a70b-2ad6f47f4369</code></td><td>Thumbnail/embedded file.</td></tr><tr><td>Manifest wrapper</td><td><code>d8fec3d6-1b0e-483c-9297-5828877ec481</code></td><td>ISO BMFF top-level manifest <code>uuid</code>.</td></tr></tbody>
+</table>
+</div>
+<hr>
+<h2 id="8-sony-signature-graph" class="scroll-mt">8. Sony Signature Graph</h2>
+<h3 id="81-overview" class="scroll-mt">8.1. Overview</h3>
+<p>The canonical hierarchy is:</p>
+<pre><code class="language-text">sony.sig.v1_1 (SAUT)
+├── sony.add_asst_1 (SASD)
+│   ├── sony.property.v1 (@UPT)
+│   └── sony.nrt_meta.v1 (@NRT)                 optional
+├── sony.sig_sony_1 (SSIF)
+│   ├── sony.sig_description.v1 (SSGD)
+│   └── sony.signature.v1 (SSIG)
+│       └── uuid SPSG
+├── sony.cert_sony_1 (SCIF)
+│   ├── sony.cert_description.v1 (STCD/SCTD)
+│   └── sony.certificate.v1 (SCRT)
+│       └── sony.private_cert.v1 (SPVC)
+│           ├── JSON
+│           ├── uuid EPKY
+│           └── uuid SPCT
+└── sony.specific_auth_1 (SSAT)
+    └── sony.inst_sig.v1 (ISSG)
+        └── sony.inst_sig_info_1 (ISIF)
+            ├── sony.inst_sig_dscp.v1 (ISGD)
+            └── sony.inst_signature.v1 (ISIG)
+                └── uuid SISG
+</code></pre>
+<p>Observed sizes vary by camera and asset. The following sizes are from the samples and are informative, not fixed requirements.</p>
+<h3 id="82-sonysigv1_1-saut" class="scroll-mt">8.2. &quot;sony.sig.v1_1&quot; (SAUT)</h3>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead>
+<tbody><tr><td>Code</td><td><code>SAUT</code></td></tr><tr><td>UUID</td><td><code>53415554-7afe-11eb-830a-cc308011e074</code></td></tr><tr><td>Toggle</td><td><code>0x02</code></td></tr><tr><td>Content</td><td><code>jumb</code> children</td></tr><tr><td>Observed size</td><td>2,698-5,483 bytes; 3,520-3,640 bytes in standalone JPEGs</td></tr><tr><td>Parent</td><td>C2PA <code>sony.original.signature</code> UUID payload or container directly</td></tr></tbody>
+</table>
+</div>
+<p>This is the top-level Sony signature. It contains an assertion bundle, a signature branch, a certificate branch, and an instance-authentication branch. It may be followed by zero padding when carried inside a C2PA <code>SOSI</code> payload.</p>
+<h3 id="83-sonyadd_asst_1-sasd" class="scroll-mt">8.3. &quot;sony.add_asst_1&quot; (SASD)</h3>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead>
+<tbody><tr><td>Code</td><td><code>SASD</code></td></tr><tr><td>UUID</td><td><code>53415344-7afe-11eb-830a-cc308011e074</code></td></tr><tr><td>Toggle</td><td><code>0x02</code></td></tr><tr><td>Content</td><td><code>jumb</code> children</td></tr><tr><td>Observed size</td><td>142-2,597 bytes</td></tr><tr><td>Required children</td><td><code>sony.property.v1</code></td></tr><tr><td>Optional children</td><td><code>sony.nrt_meta.v1</code></td></tr></tbody>
+</table>
+</div>
+<p>The assertion bundle carries metadata that is hashed as a target. In C2PA-wrapped files, the signature description includes a target with path <code>self#jumbf=sony.sig.v1_1/sony.add_asst_1</code>, binding the assertion bundle into the signature.</p>
+<h3 id="84-sonypropertyv1-upt" class="scroll-mt">8.4. &quot;sony.property.v1&quot; (@UPT)</h3>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead>
+<tbody><tr><td>Code</td><td><code>@UPT</code></td></tr><tr><td>UUID</td><td><code>40555054-7afe-11eb-830a-cc308011e074</code></td></tr><tr><td>Toggle</td><td><code>0x02</code></td></tr><tr><td>Content</td><td><code>json</code></td></tr><tr><td>Observed size</td><td>93-215 bytes</td></tr></tbody>
+</table>
+</div>
+<p>The property JSON carries capture-time and installation information. See section 9.1.</p>
+<h3 id="85-sonynrt_metav1-nrt" class="scroll-mt">8.5. &quot;sony.nrt_meta.v1&quot; (@NRT)</h3>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead>
+<tbody><tr><td>Code</td><td><code>@NRT</code></td></tr><tr><td>UUID</td><td><code>404e5254-7afe-11eb-830a-cc308011e074</code></td></tr><tr><td>Toggle</td><td><code>0x02</code></td></tr><tr><td>Content</td><td><code>xml </code></td></tr><tr><td>Observed size</td><td>2,148-2,335 bytes</td></tr><tr><td>Availability</td><td>Present in MP4s; absent from JPEGs.</td></tr></tbody>
+</table>
+</div>
+<p>The XML is Sony NonRealTimeMeta production metadata. See section 9.6.</p>
+<h3 id="86-sonysig_sony_1-ssif" class="scroll-mt">8.6. &quot;sony.sig_sony_1&quot; (SSIF)</h3>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead>
+<tbody><tr><td>Code</td><td><code>SSIF</code></td></tr><tr><td>UUID</td><td><code>53534946-7afe-11eb-830a-cc308011e074</code></td></tr><tr><td>Toggle</td><td><code>0x02</code></td></tr><tr><td>Content</td><td><code>jumb</code> children</td></tr><tr><td>Observed size</td><td>937-2,209 bytes</td></tr></tbody>
+</table>
+</div>
+<p>It contains the signature description and the primary signature wrapper.</p>
+<h3 id="87-sonysig_descriptionv1-ssgd" class="scroll-mt">8.7. &quot;sony.sig_description.v1&quot; (SSGD)</h3>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead>
+<tbody><tr><td>Code</td><td><code>SSGD</code></td></tr><tr><td>UUID</td><td><code>53534744-7afe-11eb-830a-cc308011e074</code></td></tr><tr><td>Toggle</td><td><code>0x02</code></td></tr><tr><td>Content</td><td><code>json</code></td></tr><tr><td>Observed size</td><td>749-1,573 bytes</td></tr></tbody>
+</table>
+</div>
+<p>This JSON describes the signature format, algorithm, certificate path, and target areas. See section 9.2.</p>
+<h3 id="88-sonysignaturev1-ssig-and-spsg" class="scroll-mt">8.8. &quot;sony.signature.v1&quot; (SSIG) and &quot;SPSG&quot;</h3>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead>
+<tbody><tr><td>Code</td><td><code>SSIG</code></td></tr><tr><td>UUID</td><td><code>53534947-7afe-11eb-830a-cc308011e074</code></td></tr><tr><td>Toggle</td><td><code>0x02</code></td></tr><tr><td>Content</td><td><code>uuid</code> box of type <code>SPSG</code></td></tr><tr><td>Observed size</td><td>139 bytes total (<code>SPSG</code> 64 bytes) for ECDSA; 587 bytes total (<code>SPSG</code> 512 bytes) for RSA</td></tr><tr><td>Signature</td><td>ECDSA P-256 with SHA-256 (<code>ecdsa-with-SHA256</code>) or RSA with SHA-256 (<code>sha256WithRSAEncryption</code>); raw encoding likely <strong>[Inferred]</strong></td></tr></tbody>
+</table>
+</div>
+<p>The <code>SPSG</code> UUID box contains the primary signature. The signature covers target areas and Sony assertion data, but the exact signed byte stream is <strong>[Unresolved]</strong>.</p>
+<h3 id="89-sonycert_sony_1-scif" class="scroll-mt">8.9. &quot;sony.cert_sony_1&quot; (SCIF)</h3>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead>
+<tbody><tr><td>Code</td><td><code>SCIF</code></td></tr><tr><td>UUID</td><td><code>53434946-7afe-11eb-830a-cc308011e074</code></td></tr><tr><td>Toggle</td><td><code>0x02</code></td></tr><tr><td>Content</td><td><code>jumb</code> children</td></tr><tr><td>Observed size</td><td>1,072-1,686 bytes</td></tr></tbody>
+</table>
+</div>
+<p>It contains the certificate description and the certificate wrapper. The <code>certificate_path</code> in the signature description points here.</p>
+<h3 id="810-sonycert_descriptionv1-stcdsctd" class="scroll-mt">8.10. &quot;sony.cert_description.v1&quot; (STCD/SCTD)</h3>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead>
+<tbody><tr><td>Code</td><td><code>STCD</code> or <code>SCTD</code></td></tr><tr><td>UUID</td><td><code>53544344-...</code> or <code>53435444-...</code></td></tr><tr><td>Toggle</td><td><code>0x02</code></td></tr><tr><td>Content</td><td><code>json</code></td></tr><tr><td>Observed size</td><td>182-188 bytes</td></tr></tbody>
+</table>
+</div>
+<p>The two codes encode the same label and the same JSON shape. JPEGs use <code>STCD</code>; MP4s use <code>SCTD</code>. See section 9.3.</p>
+<h3 id="811-sonycertificatev1-scrt-and-sonyprivate_certv1-spvc" class="scroll-mt">8.11. &quot;sony.certificate.v1&quot; (SCRT) and &quot;sony.private_cert.v1&quot; (SPVC)</h3>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead>
+<tbody><tr><td>Code</td><td><code>SCRT</code></td></tr><tr><td>UUID</td><td><code>53435254-7afe-11eb-830a-cc308011e074</code></td></tr><tr><td>Toggle</td><td><code>0x02</code></td></tr><tr><td>Content</td><td><code>jumb</code> child <code>sony.private_cert.v1</code></td></tr><tr><td>Observed size</td><td>840-1,448 bytes</td></tr></tbody>
+</table>
+</div>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead>
+<tbody><tr><td>Code</td><td><code>SPVC</code></td></tr><tr><td>UUID</td><td><code>53505643-7afe-11eb-830a-cc308011e074</code></td></tr><tr><td>Toggle</td><td><code>0x02</code></td></tr><tr><td>Content</td><td><code>json</code> + <code>uuid</code> EPKY + <code>uuid</code> SPCT</td></tr><tr><td>Observed size</td><td>787-1,395 bytes</td></tr></tbody>
+</table>
+</div>
+<p>The private certificate is not an X.509 DER object. It is a JSON description plus encrypted key and certificate blobs. See sections 4.3 and 9.4.</p>
+<h3 id="812-sonyspecific_auth_1-ssat-and-instance-signature-chain" class="scroll-mt">8.12. &quot;sony.specific_auth_1&quot; (SSAT) and Instance Signature Chain</h3>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead>
+<tbody><tr><td>Code</td><td><code>SSAT</code></td></tr><tr><td>UUID</td><td><code>53534154-7afe-11eb-830a-cc308011e074</code></td></tr><tr><td>Toggle</td><td><code>0x02</code></td></tr><tr><td>Content</td><td><code>jumb</code> child <code>sony.inst_sig.v1</code></td></tr><tr><td>Observed size</td><td>500-954 bytes</td></tr></tbody>
+</table>
+</div>
+<p>The nested chain is:</p>
+<pre><code class="language-text">sony.specific_auth_1 (SSAT)
+└── sony.inst_sig.v1 (ISSG)
+    └── sony.inst_sig_info_1 (ISIF)
+        ├── sony.inst_sig_dscp.v1 (ISGD)  JSON
+        └── sony.inst_signature.v1 (ISIG)
+            └── uuid SISG                 64-byte ECDSA / 512-byte RSA
+</code></pre>
+<p>Observed sizes:</p>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Box</th><th scope="col" class="text-right">Size</th></tr></thead>
+<tbody><tr><td><code>sony.inst_sig.v1</code></td><td class="text-right">446-900 bytes</td></tr><tr><td><code>sony.inst_sig_info_1</code></td><td class="text-right">396-850 bytes</td></tr><tr><td><code>sony.inst_sig_dscp.v1</code></td><td class="text-right">198-204 bytes</td></tr><tr><td><code>sony.inst_signature.v1</code></td><td class="text-right">144-592 bytes</td></tr><tr><td><code>SISG</code> payload</td><td class="text-right">64 bytes (ECDSA) or 512 bytes (RSA)</td></tr></tbody>
+</table>
+</div>
+<p>The instance description JSON declares the same algorithm as the primary signature (<code>ecdsa-with-SHA256</code> or <code>sha256WithRSAEncryption</code>) and <code>signing_type: 1</code>. The purpose and signed data of <code>SISG</code> are <strong>[Unresolved]</strong>.</p>
+<h3 id="813-padding" class="scroll-mt">8.13. Padding</h3>
+<p>Assets can contain trailing zeros after the logical end of the standalone JUMBF box and after the inner Sony JUMBF inside <code>SOSI</code></p>
+<p>JPEG C2PAs also carry padding at the manifest-store level:</p>
+<ul>
+<li>Explicit <code>sony.padding</code> assertion (<code>SPAD</code>).</li>
+<li>Raw zero-filled tail inside <code>c2pa</code>.</li>
+</ul>
+<p>The MP4 have neither an explicit <code>sony.padding</code> assertion nor a raw zero tail inside <code>c2pa</code>.</p>
+<p>Parsers should:</p>
+<ul>
+<li>Stop at the <code>LBox</code> boundary.</li>
+<li>Ignore zero padding and record it separately.</li>
+<li>Never include padding in signature verification.</li>
+<li>Not assume that the enclosing APP11 or UUID payload length equals the JUMBF length.</li>
+</ul>
+<hr>
+<h2 id="9-json-and-xml-payloads" class="scroll-mt">9. JSON and XML Payloads</h2>
+<h3 id="91-sonypropertyv1-json" class="scroll-mt">9.1. &quot;sony.property.v1&quot; JSON</h3>
+<p>Observed shape:</p>
+<pre><code class="language-json">{
+  &quot;installation_id&quot;: &quot;&lt;string&gt;&quot;,
+  &quot;accurate_creation_time&quot;: &quot;&lt;ISO 8601 timestamp&gt;&quot;,
+  &quot;sync_timestamp&quot;: &quot;&lt;ISO 8601 timestamp&gt;&quot;,
+  &quot;tsfiller&quot;: 0
+}
+</code></pre>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th></tr></thead>
+<tbody><tr><td><code>installation_id</code></td><td>string</td><td>Yes</td></tr><tr><td><code>accurate_creation_time</code></td><td>string</td><td>No</td></tr><tr><td><code>sync_timestamp</code></td><td>string</td><td>No</td></tr><tr><td><code>tsfiller</code></td><td>integer</td><td>No</td></tr></tbody>
+</table>
+</div>
+<p>Unknown fields MUST be preserved by a parser and SHOULD be ignored by a verifier unless a profile defines them.</p>
+<h3 id="92-sonysig_descriptionv1-json" class="scroll-mt">9.2. &quot;sony.sig_description.v1&quot; JSON</h3>
+<p>Observed shape:</p>
+<pre><code class="language-json">{
+  &quot;format_version&quot;: &quot;01.00&quot;,
+  &quot;signature_format&quot;: &quot;binary&quot;,
+  &quot;signature_algorithm&quot;: &quot;ecdsa-with-SHA256&quot;,
+  &quot;certificate_path&quot;: &quot;self#jumbf=sony.sig.v1_1/sony.cert_sony_1&quot;,
+  &quot;target_area_path&quot;: [
+    {
+      &quot;offset&quot;: &quot;0x0001A000&quot;,
+      &quot;size&quot;: &quot;0x00180E0C&quot;,
+      &quot;areatype&quot;: &quot;JUMBF&quot;,
+      &quot;target&quot;: [
+        &quot;self#jumbf=c2pa/urn:uuid:&lt;manifest-id&gt;/c2pa.assertions/c2pa.hash.data&quot;
+      ],
+      &quot;areahash&quot;: &quot;0xABE38DE9E2D1A20A2A6181FD70FF9162BC7615FE407E4FBDFB7BB8F07D6284E8&quot;
+    },
+    {
+      &quot;offset&quot;: &quot;0x0001A000&quot;,
+      &quot;size&quot;: &quot;0x00180E0C&quot;,
+      &quot;areatype&quot;: &quot;JUMBF&quot;,
+      &quot;target&quot;: [&quot;self#jumbf=sony.sig.v1_1/sony.add_asst_1&quot;],
+      &quot;areahash&quot;: &quot;0xF678F1C33A08878184BC7471998A9477ED5D0E042CA01667F9BBF7F5F47FD00B&quot;
+    }
+  ]
+}
+</code></pre>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Notes</th></tr></thead>
+<tbody><tr><td><code>format_version</code></td><td>string</td><td>Yes</td><td>Observed <code>&quot;01.00&quot;</code>.</td></tr><tr><td><code>signature_format</code></td><td>string</td><td>Yes</td><td>Observed <code>&quot;binary&quot;</code>.</td></tr><tr><td><code>signature_algorithm</code></td><td>string</td><td>Yes</td><td>Observed <code>&quot;ecdsa-with-SHA256&quot;</code> and <code>&quot;sha256WithRSAEncryption&quot;</code></td></tr><tr><td><code>certificate_path</code></td><td>string</td><td>Yes</td><td>JUMBF path to the certificate branch.</td></tr><tr><td><code>target_area_path</code></td><td>array</td><td>Yes</td><td>Ordered list of target areas.</td></tr></tbody>
+</table>
+</div>
+<p>Target area fields:</p>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Notes</th></tr></thead>
+<tbody><tr><td><code>offset</code></td><td>string</td><td>Yes</td><td>Hexadecimal byte offset, usually with <code>0x</code> and zero padding. May be <code>&quot;0x00000000&quot;</code> when <code>target</code> is authoritative.</td></tr><tr><td><code>size</code></td><td>string</td><td>Yes</td><td>Hexadecimal byte size. May be <code>&quot;0x00000000&quot;</code> when <code>target</code> is authoritative.</td></tr><tr><td><code>areahash</code></td><td>string</td><td>Yes</td><td><code>0x</code> + 64 hexadecimal digits.</td></tr><tr><td><code>areatype</code></td><td>string</td><td>No</td><td>Observed <code>&quot;JUMBF&quot;</code> when the target is a JUMBF path.</td></tr><tr><td><code>target</code></td><td>array of strings</td><td>No</td><td>JUMBF paths to hash. Observed for C2PA and <code>sony.add_asst_1</code>.</td></tr></tbody>
+</table>
+</div>
+<p>Standalone JPEG behavior:</p>
+<ul>
+<li>Nine target areas are present.</li>
+<li>The first eight target areas are plain byte ranges covering the asset content.</li>
+<li>The final target area has <code>areatype: &quot;JUMBF&quot;</code> and targets <code>sony.add_asst_1</code>.</li>
+<li>The offset/size of a JUMBF target describe a containing byte region, not the exact length of the target box. The <code>target</code> path is authoritative for locating the JUMBF data.</li>
+</ul>
+<p>Example:</p>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Target</th><th scope="col">Area Type</th><th scope="col">Content / role <strong>[Inferred]</strong></th></tr></thead>
+<tbody><tr><td>1</td><td>-</td><td>APP0</td></tr><tr><td>2</td><td>-</td><td>APP1 Exif (part 1, excluding thumbnail)</td></tr><tr><td>3</td><td>-</td><td>APP1 Exif (part 2, thumbnail)</td></tr><tr><td>4</td><td>-</td><td>APP1 XMP (part 1, excluding xmp:Rating)</td></tr><tr><td>5</td><td>-</td><td>APP1 XMP (part 2)</td></tr><tr><td>6</td><td>-</td><td>APP2 MPF</td></tr><tr><td>7</td><td>-</td><td>Bytes of the image</td></tr><tr><td>8</td><td>-</td><td>Trailer</td></tr><tr><td>9</td><td>JUMBF</td><td>-</td></tr></tbody>
+</table>
+</div>
+<p>C2PA-wrapped JPEG behavior:</p>
+<ul>
+<li>Two target areas are present in C2PA-wrapped JPEGs: one targets the C2PA hash assertion (<code>c2pa.hash.data</code>) and one targets <code>sony.add_asst_1</code>.</li>
+<li>The offsets point to the APP11/JUMBF region containing the C2PA manifest store.</li>
+</ul>
+<p>MP4 behavior:</p>
+<ul>
+<li>Two target areas are present: one targets <code>c2pa.hash.bmff.v3</code> and one targets <code>sony.add_asst_1</code>.</li>
+<li>Both use <code>offset: &quot;0x00000000&quot;</code> and <code>size: &quot;0x00000000&quot;</code>; the <code>target</code> path identifies the BMFF hash assertion.</li>
+</ul>
+<p>Target-area hashes are verifiable offline with SHA-256 across standalone JPEGs,
+C2PA-wrapped JPEGs (including targets resolved through the nested
+<code>sony.original.signature</code> / embedded original), and the MP4 fixtures. The
+reference app recomputes each hash and displays Verified, Mismatch, or
+Unresolved in the Signed target areas table.</p>
+<h3 id="93-sonycert_descriptionv1-json" class="scroll-mt">9.3. &quot;sony.cert_description.v1&quot; JSON</h3>
+<p>Observed shape:</p>
+<pre><code class="language-json">{
+  &quot;format_version&quot;: &quot;01.00&quot;,
+  &quot;certificate_format&quot;: &quot;private&quot;,
+  &quot;signature_algorithm&quot;: &quot;ecdsa-with-SHA256&quot;
+}
+</code></pre>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Notes</th></tr></thead>
+<tbody><tr><td><code>format_version</code></td><td>string</td><td>Yes</td><td>Observed <code>&quot;01.00&quot;</code>.</td></tr><tr><td><code>certificate_format</code></td><td>string</td><td>Yes</td><td>Observed <code>&quot;private&quot;</code>.</td></tr><tr><td><code>signature_algorithm</code></td><td>string</td><td>Yes</td><td>Observed <code>&quot;ecdsa-with-SHA256&quot;</code> and <code>&quot;sha256WithRSAEncryption&quot;</code>.</td></tr></tbody>
+</table>
+</div>
+<h3 id="94-sonyprivate_certv1-json" class="scroll-mt">9.4. &quot;sony.private_cert.v1&quot; JSON</h3>
+<p>Observed shape:</p>
+<pre><code class="language-json">{
+  &quot;format_version&quot;: &quot;01.01&quot;,
+  &quot;issuer&quot;: &quot;&lt;issuer name&gt;&quot;,
+  &quot;issuer_id&quot;: &quot;&lt;32 hex digits&gt;&quot;,
+  &quot;subject&quot;: &quot;&lt;camera model or MODEL&gt;&quot;,
+  &quot;unique_id&quot;: &quot;&lt;string&gt;&quot;,
+  &quot;type&quot;: 4,
+  &quot;iv&quot;: &quot;&lt;32 hex digits&gt;&quot;,
+  &quot;individual_pubkey_hash&quot;: &quot;0x&lt;64 hex digits&gt;&quot;
+}
+</code></pre>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Observed values</th><th scope="col">Notes</th></tr></thead>
+<tbody><tr><td><code>format_version</code></td><td>string</td><td>Yes</td><td><code>&quot;01.01&quot;</code></td><td>Private certificate version.</td></tr><tr><td><code>issuer</code></td><td>string</td><td>Yes</td><td>e.g. <code>SONY_B_S1_C1_G006</code>, <code>SONY_B_S1_C1_P1_G006</code></td><td>Sony issuer identifier.</td></tr><tr><td><code>issuer_id</code></td><td>string</td><td>Yes</td><td>32 hex digits</td><td>16-byte identifier.</td></tr><tr><td><code>subject</code></td><td>string</td><td>Yes</td><td>Camera model or <code>MODEL</code></td><td>Model name may be redacted.</td></tr><tr><td><code>unique_id</code></td><td>string</td><td>Yes</td><td>Numeric string</td><td>Device or certificate identifier. Exact meaning <strong>[Unresolved]</strong>.</td></tr><tr><td><code>type</code></td><td>integer</td><td>Yes</td><td><code>4</code></td><td>Meaning <strong>[Unresolved]</strong>.</td></tr><tr><td><code>iv</code></td><td>string</td><td>Yes</td><td>32 hex digits</td><td>16-byte initialization vector or salt.</td></tr><tr><td><code>individual_pubkey_hash</code></td><td>string</td><td>No</td><td><code>0x</code> + 64 hex digits</td><td>Present in some samples; likely SHA-256 of a public key.</td></tr></tbody>
+</table>
+</div>
+<p>The JSON is followed by <code>EPKY</code> and <code>SPCT</code> UUID boxes. Their plaintext, encryption algorithm, and key derivation are <strong>[Unresolved]</strong>.</p>
+<h3 id="95-sonyinst_sig_dscpv1-json" class="scroll-mt">9.5. &quot;sony.inst_sig_dscp.v1&quot; JSON</h3>
+<p>Observed shape:</p>
+<pre><code class="language-json">{
+  &quot;format_version&quot;: &quot;01.00&quot;,
+  &quot;signature_format&quot;: &quot;binary&quot;,
+  &quot;signature_algorithm&quot;: &quot;ecdsa-with-SHA256&quot;,
+  &quot;signing_type&quot;: 1
+}
+</code></pre>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Notes</th></tr></thead>
+<tbody><tr><td><code>format_version</code></td><td>string</td><td>Yes</td><td><code>&quot;01.00&quot;</code>.</td></tr><tr><td><code>signature_format</code></td><td>string</td><td>Yes</td><td><code>&quot;binary&quot;</code>.</td></tr><tr><td><code>signature_algorithm</code></td><td>string</td><td>Yes</td><td><code>&quot;ecdsa-with-SHA256&quot;</code> or <code>&quot;sha256WithRSAEncryption&quot;</code>.</td></tr><tr><td><code>signing_type</code></td><td>integer</td><td>Yes</td><td>Observed <code>1</code>. Meaning <strong>[Unresolved]</strong>.</td></tr></tbody>
+</table>
+</div>
+<h3 id="96-nonrealtimemeta-xml-nrt-and-mp4-metaxml" class="scroll-mt">9.6. NonRealTimeMeta XML (&quot;@NRT&quot; and MP4 &quot;meta/xml&quot;)</h3>
+<p>Observed document type:</p>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;NonRealTimeMeta
+  xmlns=&quot;urn:schemas-professionalDisc:nonRealTimeMeta:ver.2.20&quot;
+  xmlns:lib=&quot;urn:schemas-professionalDisc:lib:ver.2.10&quot;
+  xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;
+  lastUpdate=&quot;...&quot;&gt;
+  ...
+&lt;/NonRealTimeMeta&gt;
+</code></pre>
+<p><strong>Where it appears:</strong></p>
+<ul>
+<li><strong>C2PA assertion:</strong> <code>sony.add_asst_1/sony.nrt_meta.v1</code> (<code>@NRT</code>) contains an <code>xml </code> content box. Present in MP4s; absent from JPEGs.</li>
+<li><strong>MP4 container metadata:</strong> a top-level <code>meta</code> box contains an <code>xml </code> content box. The <code>xml </code> payload starts with four version/flags bytes followed by the XML document.</li>
+<li>The MP4 <code>meta/xml</code> copy and the C2PA <code>@NRT</code> copy are <strong>not byte-identical</strong>.</li>
+</ul>
+<p>The full NonRealTimeMeta schema is outside the scope of this document. The XML is production metadata; it is not itself a signature.</p>
+<h3 id="97-field-handling-rules" class="scroll-mt">9.7. Field Handling Rules</h3>
+<ul>
+<li>Preserve unknown JSON fields when re-serializing, but do not assume that re-serialization preserves the original signed bytes.</li>
+<li>Treat missing optional fields as absent, not as defaults.</li>
+<li>Treat unknown enum values as opaque.</li>
+<li>Validate that <code>areahash</code> strings contain exactly 64 hexadecimal digits after the optional <code>0x</code>.</li>
+<li>Validate that <code>offset</code> and <code>size</code> parse as unsigned integers and do not overflow the asset length.</li>
+<li>Do not infer a hash algorithm from the string alone; the observed algorithm is SHA-256.</li>
+</ul>
+<hr>
+<h2 id="10-c2pa-integration" class="scroll-mt">10. C2PA Integration</h2>
+<h3 id="101-profiles" class="scroll-mt">10.1. Profiles</h3>
+<p>A Sony signature may appear in two profiles:</p>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Profile</th><th scope="col">Outer carrier</th><th scope="col">Sony location</th></tr></thead>
+<tbody><tr><td>Standalone</td><td>JPEG APP11 or raw JUMBF (library-level)</td><td>Directly at the top level.</td></tr><tr><td>C2PA-wrapped</td><td>C2PA manifest store in APP11 or ISO BMFF</td><td>Assertion <code>sony.original.signature</code>.</td></tr></tbody>
+</table>
+</div>
+<h3 id="102-assertion-placement" class="scroll-mt">10.2. Assertion Placement</h3>
+<p>Inside a C2PA manifest, the Sony assertions appear under <code>c2pa.assertions</code>:</p>
+<pre><code class="language-text">c2pa (manifest-store)
+└── &lt;manifest&gt;
+    └── c2pa.assertions
+        ├── c2pa.actions
+        ├── c2pa.thumbnail.claim.jpeg
+        ├── c2pa.hash.data / c2pa.hash.bmff.v3
+        ├── sony.original.data (optional)
+        └── sony.original.signature
+sony.padding
+</code></pre>
+<p><code>sony.original.data</code> is optional. <code>sony.padding</code> is observed at the manifest-store level, as a sibling of the manifest-store.
+The MP4s have no <code>sony.original.data</code> or <code>sony.padding</code>.</p>
+<h3 id="103-sonyoriginaldata" class="scroll-mt">10.3. &quot;sony.original.data&quot;</h3>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead>
+<tbody><tr><td>Label</td><td><code>sony.original.data</code></td></tr><tr><td>Description type</td><td>C2PA <code>uuid</code> type (<code>75756964-...</code>)</td></tr><tr><td>Content</td><td><code>uuid</code> box of type <code>SODA</code></td></tr><tr><td>Payload</td><td>Original asset bytes</td></tr></tbody>
+</table>
+</div>
+<p>The payload starts with the original asset signature. The presence of <code>SODA</code> allows a verifier to verify the original camera signature even after the current asset has been edited.</p>
+<h3 id="104-sonyoriginalsignature" class="scroll-mt">10.4. &quot;sony.original.signature&quot;</h3>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead>
+<tbody><tr><td>Label</td><td><code>sony.original.signature</code></td></tr><tr><td>Description type</td><td>C2PA <code>uuid</code> type (<code>75756964-...</code>)</td></tr><tr><td>Content</td><td><code>uuid</code> box of type <code>SOSI</code></td></tr><tr><td>Payload</td><td>Serialized <code>sony.sig.v1_1</code> JUMBF, followed by optional zero padding</td></tr></tbody>
+</table>
+</div>
+<p>Standalone JPEGs carry <code>sony.sig.v1_1</code> directly in APP11 rather than in a C2PA <code>sony.original.signature</code> assertion. The inner JUMBF <code>LBox</code> defines the actual signature length. Trailing bytes in the <code>SOSI</code> payload MUST be ignored.</p>
+<h3 id="105-sonypadding" class="scroll-mt">10.5. &quot;sony.padding&quot;</h3>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead>
+<tbody><tr><td>Label</td><td><code>sony.padding</code></td></tr><tr><td>Description type</td><td>C2PA <code>uuid</code> type (<code>75756964-...</code>)</td></tr><tr><td>Content</td><td><code>uuid</code> box of type <code>SPAD</code></td></tr><tr><td>Payload</td><td>Zero bytes</td></tr></tbody>
+</table>
+</div>
+<p>This assertion reserves space in the manifest store. It is not part of the Sony signature graph and is not signed by the Sony signature. MP4s have no padding.</p>
+<h3 id="106-hash-binding" class="scroll-mt">10.6. Hash Binding</h3>
+<p>The Sony signature description references C2PA hash assertions:</p>
+<ul>
+<li>JPEG: <code>c2pa.hash.data</code></li>
+<li>ISO BMFF: <code>c2pa.hash.bmff.v3</code></li>
+</ul>
+<p>The target path includes the manifest label, for example:</p>
+<pre><code class="language-text">self#jumbf=c2pa/&lt;manifest-id&gt;/c2pa.assertions/c2pa.hash.data
+</code></pre>
+<p>The Sony signature therefore binds to the C2PA hash assertion and to <code>sony.add_asst_1</code>. This creates a bridge between the C2PA provenance record and the camera&#39;s original signature.</p>
+<h3 id="107-c2pa-standard-labels" class="scroll-mt">10.7. C2PA Standard Labels</h3>
+<p>Observed C2PA labels and roles:</p>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Label</th><th scope="col">Role</th></tr></thead>
+<tbody><tr><td><code>c2pa</code></td><td>Manifest store.</td></tr><tr><td><code>c2pa.assertions</code></td><td>Assertion container.</td></tr><tr><td><code>c2pa.actions</code> / <code>c2pa.actions.v2</code></td><td>Action assertion.</td></tr><tr><td><code>c2pa.thumbnail.claim.jpeg</code></td><td>JPEG thumbnail.</td></tr><tr><td><code>c2pa.hash.data</code></td><td>Data hash assertion (ex:for JPEG.)</td></tr><tr><td><code>c2pa.hash.bmff.v3</code></td><td>BMFF hash assertion.</td></tr><tr><td><code>c2pa.claim</code> / <code>c2pa.claim.v2</code></td><td>Claim.</td></tr><tr><td><code>c2pa.signature</code></td><td>C2PA claim signature.</td></tr></tbody>
+</table>
+</div>
+<p>The C2PA claim and signature are CBOR/COSE objects. They are outside the Sony-specific scope of this document.</p>
+<h3 id="108-processing-order" class="scroll-mt">10.8. Processing Order</h3>
+<p>A parser should:</p>
+<ol>
+<li>Detect JPEG or ISO BMFF/MP4.</li>
+<li>Extract the JUMBF stream (JPEG APP11 reassembly or ISO BMFF C2PA <code>uuid</code> box).</li>
+<li>Parse the JUMBF hierarchy.</li>
+<li>Locate <code>sony.original.signature</code> under <code>c2pa.assertions</code>, or a standalone <code>sony.sig.v1_1</code> root.</li>
+<li>Read the inner <code>SOSI</code> UUID payload and parse the inner <code>sony.sig.v1_1</code> JUMBF, ignoring trailing padding.</li>
+<li>Parse <code>sony.original.data</code> if present.</li>
+<li>For MP4, extract <code>NonRealTimeMeta</code> from MP4 <code>meta/xml</code>/<code>meta/idat</code> and from the C2PA <code>sony.nrt_meta.v1</code> assertion as separate documents.</li>
+<li>Preserve the C2PA claim and hash assertions for independent verification.</li>
+<li>Do not merge the Sony signature and the C2PA signature into a single verification result.</li>
+</ol>
+<h3 id="109-independence-of-signatures" class="scroll-mt">10.9. Independence of Signatures</h3>
+<p>The Sony signature and the C2PA signature are independent:</p>
+<ul>
+<li>A valid Sony signature does not imply a valid C2PA claim.</li>
+<li>A valid C2PA signature does not imply a valid Sony signature.</li>
+<li>Modifying the asset may invalidate both, one, or neither depending on the signed scope.</li>
+<li>Removing or rewriting the C2PA wrapper may leave the Sony signature intact but unverifiable without the original data.</li>
+</ul>
+<p>A verifier should report each signature result separately, along with the trust decision for each certificate or key.</p>
+<hr>
+<h2 id="11-security-and-privacy-considerations" class="scroll-mt">11. Security and Privacy Considerations</h2>
+<p><strong>This is an unofficial format description.</strong> Do not use it as the sole basis for a trust decision.</p>
+<ul>
+<li><strong>Bounds checking.</strong> JUMBF lengths are attacker-controlled. Validate every <code>LBox</code>, extended size, label length, and content length before allocating or slicing.</li>
+<li><strong>Resource exhaustion.</strong> Large APP11 packets, deeply nested boxes, huge labels, and multi-megabyte padding can exhaust memory or CPU. Enforce limits.</li>
+<li><strong>Padding.</strong> Zero padding may hide data or be used to manipulate offsets. Ignore it, but do not assume it is zero without checking when it is inside a signed region.</li>
+<li><strong>Key material.</strong> <code>EPKY</code> and <code>SPCT</code> are encrypted blobs. Do not log, export, or transmit them unnecessarily. Do not attempt to decrypt without a documented key-management procedure.</li>
+<li><strong>Private metadata.</strong> <code>installation_id</code>, <code>unique_id</code>, timestamps, camera model, and serial number may be personally identifiable or operationally sensitive. Treat them as confidential.</li>
+<li><strong>Signature independence.</strong> The Sony and C2PA signatures must be evaluated separately. A valid C2PA claim does not validate the Sony signature, and vice versa.</li>
+<li><strong>Trust anchor.</strong> The samples do not establish how the private certificate chains to a Sony root. A self-signed or unknown certificate must not be treated as trusted by default.</li>
+<li><strong>Stripping and rewriting.</strong> Removing the signature, replacing the original data, or rewriting the C2PA wrapper may leave a structurally valid but unverifiable record. Report missing bindings explicitly.</li>
+<li><strong>Version changes.</strong> Future firmware may add fields, types, or signature algorithms. Unknown data should be preserved and reported, not silently discarded.</li>
+</ul>
+<hr>
+<h2 id="12-worked-examples" class="scroll-mt">12. Worked Examples</h2>
+<h3 id="121-minimal-jumbf-record" class="scroll-mt">12.1. Minimal JUMBF Record</h3>
+<p>A synthetic superbox with label <code>sony.example</code> and a JSON content box:</p>
+<pre><code class="language-text">00 00 00 38              LBox = 56
+6A 75 6D 62              &#39;jumb&#39;
+00 00 00 26              description LBox = 38
+6A 75 6D 64              &#39;jumd&#39;
+&lt;16-byte type UUID&gt;      Sony type
+02                       toggle: label present
+73 6F 6E 79 2E 65 78 61 6D 70 6C 65 00
+                         &#39;sony.example&#39; + NUL
+00 00 00 0A              content LBox = 10
+6A 73 6F 6E              &#39;json&#39;
+7B 7D                    &#39;{}&#39;
+</code></pre>
+<p>The lengths are:</p>
+<pre><code class="language-text">description = 8 (box header) + 16 (type UUID) + 1 (toggle) + 13 (label + NUL) = 38
+content     = 8 (box header) + 2 (JSON payload) = 10
+outer       = 8 (box header) + 38 + 10 = 56
+</code></pre>
+<p>Always compute lengths from the actual encoded label, not from a template.</p>
+<h3 id="122-jpeg-app11-single-packet" class="scroll-mt">12.2. JPEG APP11 Single Packet</h3>
+<pre><code class="language-text">FF EB                    APP11 marker
+00 42                    segment length = 2 + 8 + 56 = 66
+4A 50                    &#39;JP&#39;
+00 01                    instance = 1
+00 00 00 01              packet sequence = 1
+&lt;56-byte JUMBF box&gt;      from the example above
+</code></pre>
+<p>The APP11 segment length includes the two-byte length field itself, the eight-byte <code>JP</code> packet header, and the JUMBF bytes. If the APP11 payload contains trailing zeros after the JUMBF box, the JPEG segment length includes them, but the JUMBF <code>LBox</code> does not.</p>
+<h3 id="123-jpeg-app11-multi-packet-reassembly" class="scroll-mt">12.3. JPEG APP11 Multi-Packet Reassembly</h3>
+<p>Conceptual fragments:</p>
+<pre><code class="language-text">Packet 1: &#39;JP&#39; | instance=2 | seq=1 | LBox + &#39;jumb&#39; + first N bytes
+Packet 2: &#39;JP&#39; | instance=2 | seq=2 | LBox + &#39;jumb&#39; + next M bytes
+...
+Packet 25: &#39;JP&#39; | instance=2 | seq=25 | LBox + &#39;jumb&#39; + final bytes
+</code></pre>
+<p>Reassembly:</p>
+<pre><code class="language-text">result = packet1.fragment
+for each later packet:
+    assert packet.fragment[0..8] == first 8 bytes of result
+    result += packet.fragment[8..]
+assert result.length == LBox from result[0..4]
+</code></pre>
+<h3 id="124-iso-bmff-wrapper" class="scroll-mt">12.4. ISO BMFF Wrapper</h3>
+<pre><code class="language-text">&lt;uuid box: d8fec3d6-1b0e-483c-9297-5828877ec481, offset 176&gt;
+00 00 00 00              four zero bytes
+6D 61 6E 69 66 65 73 74  &#39;manifest&#39;
+00 00 00 00 00 00 00 00 00
+                         nine zero bytes
+&lt;jumb LBox&gt;              JUMBF superbox at absolute offset 221 (0xDD)
+</code></pre>
+<p>A parser should locate the <code>jumb</code> box by scanning the payload, not by assuming that the prefix is always exactly 21 bytes.</p>
+<h3 id="125-signature-description-example" class="scroll-mt">12.5. Signature Description Example</h3>
+<pre><code class="language-json">{
+  &quot;format_version&quot;: &quot;01.00&quot;,
+  &quot;signature_format&quot;: &quot;binary&quot;,
+  &quot;signature_algorithm&quot;: &quot;ecdsa-with-SHA256&quot;,
+  &quot;certificate_path&quot;: &quot;self#jumbf=sony.sig.v1_1/sony.cert_sony_1&quot;,
+  &quot;target_area_path&quot;: [
+    {
+      &quot;offset&quot;: &quot;0x00000000&quot;,
+      &quot;size&quot;: &quot;0x00000000&quot;,
+      &quot;areatype&quot;: &quot;JUMBF&quot;,
+      &quot;target&quot;: [
+        &quot;self#jumbf=c2pa/urn:c2pa:&lt;manifest-id&gt;/c2pa.assertions/c2pa.hash.bmff.v3&quot;
+      ],
+      &quot;areahash&quot;: &quot;0x2D52A53EF7A1CA24AE14FB784FC85940BDDECE036A8C6626CAFB942E6D6A98B2&quot;
+    },
+    {
+      &quot;offset&quot;: &quot;0x00000000&quot;,
+      &quot;size&quot;: &quot;0x00000000&quot;,
+      &quot;areatype&quot;: &quot;JUMBF&quot;,
+      &quot;target&quot;: [&quot;self#jumbf=sony.sig.v1_1/sony.add_asst_1&quot;],
+      &quot;areahash&quot;: &quot;0x2FE43998A15C4D0DCBFCFCD18867D2E2CA45A60C758403312D664DCA85803B8A&quot;
+    }
+  ]
+}
+</code></pre>
+<p>Offsets, sizes, and hashes vary per asset. The JPEG example is in section 9.2.</p>
+<h3 id="126-c2pa-assertion-layout" class="scroll-mt">12.6. C2PA Assertion Layout</h3>
+<p>C2PA-wrapped JPEG:</p>
+<pre><code class="language-text">c2pa
+├── urn:uuid:&lt;manifest-id&gt;
+│   └── c2pa.assertions
+│       ├── c2pa.hash.data
+│       ├── sony.original.data
+│       │   └── uuid SODA -&gt; original JPEG bytes
+│       └── sony.original.signature
+│           └── uuid SOSI -&gt; sony.sig.v1_1 + zero padding
+└── sony.padding
+    └── uuid SPAD -&gt; zero bytes
+</code></pre>
+<p>C2PA-wrapped MP4:</p>
+<pre><code class="language-text">c2pa
+└── urn:c2pa:&lt;manifest-id&gt;
+    └── c2pa.assertions
+        ├── c2pa.hash.bmff.v3
+        ├── c2pa.thumbnail.claim.jpeg
+        └── sony.original.signature
+            └── uuid SOSI -&gt; sony.sig.v1_1
+                └── sony.add_asst_1
+                    └── sony.nrt_meta.v1 -&gt; NonRealTimeMeta XML
+</code></pre>
+<p>The MP4s also carry a second NonRealTimeMeta document in the MP4 <code>meta/xml</code> box. A parser should resolve the manifest label dynamically. Do not hard-code <code>urn:uuid:</code> or <code>urn:c2pa:</code> or a particular manifest ID.</p>
+<hr>
+<h2 id="13-unresolved-items-and-conformance-notes" class="scroll-mt">13. Unresolved Items and Conformance Notes</h2>
+<h3 id="131-unresolved-items" class="scroll-mt">13.1. Unresolved Items</h3>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Item</th><th scope="col">Status</th><th scope="col">Notes</th></tr></thead>
+<tbody><tr><td>Exact signed byte stream for <code>SPSG</code></td><td>Unresolved</td><td>Cannot be reproduced from the samples alone.</td></tr><tr><td>Exact signed byte stream for <code>SISG</code></td><td>Unresolved</td><td>Instance signature purpose is also unknown.</td></tr><tr><td><code>EPKY</code>/<code>SPCT</code> encryption</td><td>Unresolved</td><td>16-byte IV and block-aligned sizes suggest a block cipher, likely AES.</td></tr><tr><td>Public-key recovery</td><td>Unresolved</td><td>May require decrypting <code>EPKY</code> or using a Sony service.</td></tr><tr><td>Certificate trust anchor</td><td>Unresolved</td><td>No X.509 root or revocation data in samples.</td></tr><tr><td><code>individual_pubkey_hash</code> algorithm</td><td>Inferred</td><td>32 bytes, likely SHA-256 over a public-key encoding.</td></tr><tr><td><code>type: 4</code></td><td>Unresolved</td><td>Meaning unknown.</td></tr><tr><td><code>signing_type: 1</code></td><td>Unresolved</td><td>Meaning unknown.</td></tr><tr><td><code>tsfiller</code></td><td>Unresolved</td><td>Integer field with values such as <code>-48</code> and <code>40</code>.</td></tr><tr><td>JUMBF target hash input</td><td>Unresolved</td><td>Header inclusion and canonicalization are not confirmed.</td></tr><tr><td>Private toggle/salt layout</td><td>Unresolved</td><td>No sample exercises the private bit.</td></tr><tr><td>Full NonRealTimeMeta schema</td><td>Unresolved</td><td>Only observed elements are listed.</td></tr><tr><td>MP4 <code>meta/xml</code> vs C2PA <code>@NRT</code></td><td>Unresolved</td><td>The two copies are not byte-identical. The reason for the difference is unknown.</td></tr><tr><td>BMFF wrapper prefix semantics</td><td>Unresolved</td><td>The 4-byte version, <code>manifest</code> string, and 9 zero bytes are observed but their formal meaning is not confirmed.</td></tr><tr><td>Multiple manifests or instances</td><td>Unresolved</td><td></td></tr><tr><td>C2PA 2.x extensions</td><td>Unresolved</td><td>Labels such as <code>c2pa.actions.v2</code> and <code>c2pa.claim.v2</code> are observed; full semantics are external.</td></tr></tbody>
+</table>
+</div>
+<h3 id="132-conformance-guidance" class="scroll-mt">13.2. Conformance Guidance</h3>
+<p>A parser is compatible with the observed format if it can:</p>
+<ul>
+<li>Detect JPEG (<code>FF D8</code>) and ISO BMFF/MP4 (<code>ftyp</code>/<code>moov</code>/<code>mdat</code>/<code>free</code>/<code>wide</code>/<code>skip</code>) inputs.</li>
+<li>Extract and reassemble JPEG APP11 packets, including repeated-header stripping and trailing-zero handling.</li>
+<li>Extract JUMBF from ISO BMFF C2PA <code>uuid</code> boxes, including nested boxes in <code>moov</code>/<code>meta</code> containers.</li>
+<li>Parse nested <code>jumb</code> superboxes and their description boxes.</li>
+<li>Recognize the Sony type UUID suffix and the labels in section 7.2.</li>
+<li>Handle <code>json</code>, <code>xml </code>, <code>uuid</code>, <code>bfdb</code>/<code>bidb</code>, and nested <code>jumb</code> content.</li>
+<li>Accept both <code>ecdsa-with-SHA256</code> and <code>sha256WithRSAEncryption</code>, and size <code>SPSG</code>/<code>SISG</code>/<code>EPKY</code> accordingly.</li>
+<li>Extract <code>NonRealTimeMeta</code> XML from MP4 <code>meta/xml</code> (and <code>meta/idat</code> as a fallback) and from the C2PA <code>@NRT</code> assertion.</li>
+<li>Ignore trailing zero padding, including both explicit <code>sony.padding</code> and a raw zero tail inside <code>c2pa</code>.</li>
+<li>Locate the C2PA assertions <code>sony.original.signature</code>, <code>sony.original.data</code>, and <code>sony.padding</code>.</li>
+<li>Expose raw bytes and warnings for unsupported or malformed data.</li>
+</ul>
+<p>A verifier is <strong>not</strong> fully conformant based on this document alone, because the signature input and key recovery are unresolved.</p>
+<h3 id="133-compatibility-recommendations" class="scroll-mt">13.3. Compatibility Recommendations</h3>
+<ul>
+<li>Accept both <code>STCD</code> and <code>SCTD</code>.</li>
+<li>Accept both <code>urn:uuid:</code> and <code>urn:c2pa:</code> manifest labels.</li>
+<li>Accept <code>c2pa.actions</code> and <code>c2pa.actions.v2</code>.</li>
+<li>Accept <code>c2pa.claim</code> and <code>c2pa.claim.v2</code>.</li>
+<li>Do not assume a fixed APP11 payload size or fragment count.</li>
+<li>Do not assume a fixed signature size: ECDSA uses 64-byte <code>SPSG</code>/<code>SISG</code>; RSA uses 512-byte <code>SPSG</code>/<code>SISG</code>.</li>
+<li>Do not assume a fixed <code>EPKY</code> size: 192 bytes for ECDSA; 800 bytes for RSA.</li>
+<li>Do not assume that the JUMBF box fills the enclosing payload.</li>
+<li>Do not assume that the repeated APP11 fragment header is always 8 bytes; XLBox uses 16.</li>
+<li>Handle both explicit <code>sony.padding</code> assertions and raw zero-filled tails inside <code>c2pa</code>.</li>
+<li>Do not assume that the MP4 manifest prefix is always 21 bytes.</li>
+<li>Do not assume that the C2PA <code>uuid</code> box is top-level; inspect containers such as <code>moov</code> and <code>meta</code>.</li>
+<li>Do not assume that NonRealTimeMeta is present in JPEG.</li>
+<li>Do not assume that <code>offset</code>/<code>size</code> are meaningful when <code>target</code> is present.</li>
+<li>Do not reject a file solely because an unknown optional box is present.</li>
+<li>For large MP4 files, use range reads and skip <code>mdat</code>/<code>free</code> payloads rather than loading the whole file.</li>
+</ul>
+<hr>
+<h2 id="14-jpeg-trailer-3d-depth-data" class="scroll-mt">14. JPEG Trailer / 3D Depth Data</h2>
+<p>Sony&#39;s standalone JPEG signatures place a trailer in target area 8 after the JPEG EOI marker. Observed trailers are <code>0xD000</code> bytes (53,248 bytes); the non-zero prefix is about 8.0-8.2 KB in most samples. The remainder is zero padding.</p>
+<h3 id="141-header" class="scroll-mt">14.1. Header</h3>
+<p>The trailer starts with:</p>
+<pre><code class="language-text">55 26 11 05 ...
+</code></pre>
+<p>The observed header length before the record grid is 118, 130, 134, 152, or
+154 bytes. Version 3 trailers use a 152-byte header and payload-then-class
+record order; version 1 trailers use the other lengths and class-then-payload
+order. The header fields beyond the magic and version-like prefix are
+<strong>[Unresolved]</strong>.</p>
+<h3 id="142-33x23-record-grid" class="scroll-mt">14.2. 33x23 record grid</h3>
+<p>The header is followed by <strong>759 four-byte records</strong>, which can be arranged as a
+33 x 23 grid:</p>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Offset</th><th scope="col" class="text-right">Size</th><th scope="col">Field</th></tr></thead>
+<tbody><tr><td>0</td><td class="text-right">2</td><td>Class word (big-endian 16-bit)</td></tr><tr><td>2</td><td class="text-right">2</td><td>Payload word (big-endian 16-bit)</td></tr></tbody>
+</table>
+</div>
+<p>Format version 3 trailers (the version-like u16 at offset <code>0x0c</code> equals 3)
+reverse the two words within each record: offset 0 holds the payload word and
+offset 2 holds the class word. Version 1 trailers use the class-then-payload
+order shown above.</p>
+<p>Observed class words include:</p>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Class</th><th scope="col">Meaning</th></tr></thead>
+<tbody><tr><td><code>0x9d9a</code></td><td><strong>[Unresolved]</strong></td></tr><tr><td><code>0x9d0c</code></td><td><strong>[Unresolved]</strong></td></tr><tr><td><code>0x9d0f</code></td><td><strong>[Unresolved]</strong></td></tr><tr><td><code>0x9d1c</code></td><td><strong>[Unresolved]</strong></td></tr><tr><td><code>0x9d43</code></td><td>Rare; observed once</td></tr><tr><td><code>0xc1d8</code></td><td>Rare anomaly; 8 cells in one sample</td></tr><tr><td><code>0x0000</code></td><td>Invalid/empty or lowest class <strong>[Inferred]</strong></td></tr></tbody>
+</table>
+</div>
+<p>Non-zero class words share the <strong>high byte <code>0x9d</code></strong>; the low byte varies. A
+parser should therefore accept any <code>0x9d**</code> class word, not only <code>0x9d9a</code> and
+<code>0x9d0c</code>. The class map is spatially structured: zero-class cells form coherent
+regions, while the non-zero classes alternate elsewhere.</p>
+<p>Grid detection searches even byte offsets and scores each candidate by two
+signals: the number of valid class words (<code>0x0000</code> or <code>0x9d**</code>) and the number
+of non-zero payload words. The payload signal prevents false matches in the
+data after the grid, which can contain long runs of class-like words but has
+many zero payloads. The real grid has a nearly fully populated payload column
+and usually at least 751/759 valid class words; a small tolerance allows rare
+foreign class words such as <code>0xc1d8</code>.</p>
+<h3 id="143-payload-word" class="scroll-mt">14.3. Payload word</h3>
+<p>The 16-bit payload word splits into two 8-bit channels:</p>
+<ul>
+<li><strong>High byte:</strong> varies continuously, but appears noisy.</li>
+<li><strong>Low byte:</strong> forms a smoother silhouette-like image in the current samples.</li>
+</ul>
+<p>Whether either channel is the actual depth value, a confidence value, or a
+residual is <strong>[Unresolved]</strong>. The 33x23 grid strongly suggests reduced-resolution
+3D depth information from Sony&#39;s Camera Authenticity Solution, but the exact
+scaling, units, and channel semantics are not yet confirmed.</p>
+<h3 id="144-data-after-the-grid" class="scroll-mt">14.4. Data after the grid</h3>
+<p>Approximately 5 KB of non-zero data follows the 33x23 grid. Its structure and
+purpose are <strong>[Unresolved]</strong>. The rest of the <code>0xD000</code> trailer is zero padding.</p>
+<p>The reference app exposes an experimental viewer for this structure: class map,
+payload high/low byte previews, and PGM/PPM/CSV exports.</p>
+<h3 id="145-final-depth-visualization" class="scroll-mt">14.5. Final depth visualization</h3>
+<p>Given the reversed <a href="https://research.google/blog/turbo-an-improved-rainbow-colormap-for-visualization/">Turbo colormap</a>:</p>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col" class="text-right">Offset</th><th scope="col">Color</th></tr></thead>
+<tbody><tr><td class="text-right">0.000</td><td>Dark Crimson <code>rgb(122, 4, 3)</code></td></tr><tr><td class="text-right">0.125</td><td>Bright Orange <code>rgb(245, 105, 24)</code></td></tr><tr><td class="text-right">0.250</td><td>Marigold <code>rgb(251, 185, 56)</code></td></tr><tr><td class="text-right">0.375</td><td>Electric Chartreuse <code>rgb(201, 239, 52)</code></td></tr><tr><td class="text-right">0.500</td><td>Neon Green <code>rgb(116, 254, 93)</code></td></tr><tr><td class="text-right">0.625</td><td>Turquoise <code>rgb(27, 229, 181)</code></td></tr><tr><td class="text-right">0.750</td><td>Sky Blue <code>rgb(53, 171, 248)</code></td></tr><tr><td class="text-right">0.875</td><td>Royal Blue <code>rgb(70, 98, 216)</code></td></tr><tr><td class="text-right">1.000</td><td>Dark Aubergine <code>rgb(48, 18, 59)</code></td></tr></tbody>
+</table>
+</div>
+<p>Colorizing the trailer payload&#39;s <strong>low byte</strong> with this scale produces a
+qualitatively plausible depth image; the high byte does not. This suggests that
+the low byte carries a depth-like value while the class word and high byte may
+carry validity/confidence information. The exact mapping, scale direction, and
+alpha semantics remain <strong>[Unresolved]</strong>.</p>
+<h3 id="146-empirical-depth-approximation-from-trailer-payloads" class="scroll-mt">14.6. Empirical depth approximation from trailer payloads</h3>
+<p>Until the trailer payload encoding is fully specified, the reference
+implementation reconstructs an approximate 33×23 depth map directly from the
+trailer records. In format version 3 trailers the records use <code>[payload word][class word]</code> order (for example at offset <code>0x98</code>); version 1 trailers use <code>[class word][payload word]</code>.</p>
+<p>For each 16-bit payload, the model treats the second payload byte as a dominant
+level lookup and the first byte as an additive offset on the 0–24 depth scale,
+with two pure saturated bands mapped to levels 0 and 24. Unknown dominant
+bytes fall back to level 12. Cells whose class word is <code>0x0000</code> are kept in
+the rendered approximation, while all other class words are rendered
+transparent. The exported approximate-depth PNG is 792×552 pixels (33×23
+cells of 24×24 pixels), with a centred filled 12-pixel-diameter coloured
+circle inside each kept cell and a transparent background elsewhere.
+For C2PA-wrapped JPEGs the depth trailer is located inside the embedded
+original (<code>sony.original.data</code>) by searching backwards for the
+<code>55 26 11 05 00</code> trailer magic. This is a calibrated approximation rather than
+a byte-exact specification.</p>
+<hr>
+<h2 id="15-legal-interoperability-note" class="scroll-mt">15. Legal &amp; Interoperability Note</h2>
+<p>This reverse-engineered specification is provided &quot;as is,&quot; without warranty of any kind. The authors and contributors disclaim all express and implied warranties, including warranties of accuracy, merchantability, fitness for a particular purpose, and non-infringement. You assume all risks associated with implementing, testing, or using the information contained in this document. Under no circumstances will the authors or contributors be liable for any direct, indirect, incidental, special, or consequential damages, including lost profits or data loss, resulting from the use of this specification, regardless of the legal theory or whether they were warned of the possibility of such damages.</p>
+<p>This specification was written purely for interoperability by inspecting standard photo and video files captured on our own hardware. No firmware was dumped, no private keys were extracted, and no copy protection was bypassed.
+This clean-room, black-box analysis is protected under both EU and US interoperability provisions:</p>
+<ul>
+<li><strong>EU Software Directive (2009/24/EC)</strong>: Allows lawful users to observe and study how files and formats work (Art. 5(3), overriding restrictive EULAs under Art. 8) and leaves file headers, byte offsets, and metadata schemas outside of software copyright (Art. 1(2)).</li>
+<li><strong>US DMCA Section 1201(f)</strong>: Permits reverse engineering and analyzing format structures solely to enable interoperability between independently created software and existing file formats.</li>
+</ul>
+<p>Everything here only reads public metadata, it cannot sign files or forge authenticity claims.</p>
+<h3 id="151-trademarks-affiliation" class="scroll-mt">15.1. Trademarks &amp; Affiliation</h3>
+<p>This is an independent project and is not affiliated with, endorsed by, or sponsored by Sony Group Corporation or its subsidiaries. &quot;Sony&quot;, &quot;C2PA&quot; and all related product or technology names are trademarks of their respective owners, used here strictly for identification and interoperability purposes.</p>
+<hr>
+<h2 id="16-document-history" class="scroll-mt">16. Document History</h2>
+<div class="table-responsive">
+<table>
+<thead><tr><th scope="col">Version</th><th scope="col">Date</th><th scope="col">Notes</th></tr></thead>
+<tbody><tr><td>1.0</td><td>2026-12-16</td><td>Initial reverse-engineered specification.</td></tr></tbody>
+</table>
+</div>
+</article>
+</div>
+<!-- SPEC:END -->
+        </div>
+      </div>
+    </dialog>
+    <div id="app"></div>
+
+
+
+  </body>
+</html>

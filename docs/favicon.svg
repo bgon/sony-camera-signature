@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   viewBox="0 0 64 64"
+   version="1.1"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <style
+     id="style1">
+    .R {
+      font: bold 32px sans-serif;
+      fill: white;
+    }
+  </style>
+  <defs
+     id="defs1">
+    <filter
+       id="noiseFilter"
+       x="0"
+       y="0"
+       width="1"
+       height="1">
+      <feTurbulence
+         type="turbulence"
+         baseFrequency="0.15"
+         numOctaves="2"
+         result="turbulence"
+         id="feTurbulence1" />
+      <feDisplacementMap
+         in="SourceGraphic"
+         in2="turbulence"
+         scale="0.2"
+         id="feDisplacementMap1" />
+    </filter>
+  </defs>
+  <rect
+     width="64"
+     height="44.838554"
+     rx="16"
+     fill="#0b111c"
+     id="rect1"
+     x="-64"
+     y="8.4535809"
+     transform="scale(-1,1)"
+     style="stroke-width:0.837021"
+     ry="8.2281513" />
+  <text
+     x="1"
+     y="40"
+     class="R"
+     filter="url(#noiseFilter)"
+     id="text2"
+     transform="matrix(-1,0,0,1,64.557908,0)"
+     style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:32px;line-height:normal;font-family:sans-serif">[°◉]</text>
+</svg>
