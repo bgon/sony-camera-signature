@@ -155,13 +155,13 @@ window.addEventListener("drop", (event) => event.preventDefault());
 toolbar.append(
   createSampleButton(
     "Load JPEG Example",
-    "/samples/ILCE-1M2.JPG",
+    "samples/ILCE-1M2.JPG",
     "ILCE-1M2.JPG",
     "image/jpeg",
   ),
   createSampleButton(
     "Load MP4 Example",
-    "/samples/PXW-Z300.mp4",
+    "samples/PXW-Z300.mp4",
     "PXW-Z300.mp4",
     "video/mp4",
   ),
