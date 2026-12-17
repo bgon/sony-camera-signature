@@ -30,8 +30,8 @@
           <div class="spec-modal-actions">
             <a
               class="button ghost small"
-              href="docs/Sony Authenticity Signature 1.0 - specifications.pdf"
-              download="docs/Sony Authenticity Signature 1.0 - specifications.pdf"
+              href="Sony Authenticity Signature 1.0 - specifications.pdf"
+              download="Sony Authenticity Signature 1.0 - specifications.pdf"
               >Download PDF</a
             >
             <button class="button ghost small" type="button" id="spec-close">
@@ -1197,7 +1197,7 @@ order shown above.</p>
 <div class="table-responsive">
 <table>
 <thead><tr><th scope="col">Class</th><th scope="col">Meaning</th></tr></thead>
-<tbody><tr><td><code>0x9d9a</code></td><td><strong>[Unresolved]</strong></td></tr><tr><td><code>0x9d0c</code></td><td><strong>[Unresolved]</strong></td></tr><tr><td><code>0x9d0f</code></td><td><strong>[Unresolved]</strong></td></tr><tr><td><code>0x9d1c</code></td><td><strong>[Unresolved]</strong></td></tr><tr><td><code>0x9d43</code></td><td>Rare; observed once</td></tr><tr><td><code>0xc1d8</code></td><td>Rare anomaly; 8 cells in one sample</td></tr><tr><td><code>0x0000</code></td><td>Invalid/empty or lowest class <strong>[Inferred]</strong></td></tr></tbody>
+<tbody><tr><td><code>0x9d9a</code></td><td><strong>[Unresolved]</strong></td></tr><tr><td><code>0x9d0c</code></td><td><strong>[Unresolved]</strong></td></tr><tr><td><code>0x9d0f</code></td><td><strong>[Unresolved]</strong></td></tr><tr><td><code>0x9d1c</code></td><td><strong>[Unresolved]</strong></td></tr><tr><td><code>0x9d43</code></td><td>Rare; observed once</td></tr><tr><td><code>0xc1d8</code></td><td>Rare anomaly; 8 cells in one sample</td></tr><tr><td><code>0x0000</code></td><td>Empty/lowest class; cells with this class are the visible points in recorded depth plots <strong>[Observed/Inferred]</strong></td></tr></tbody>
 </table>
 </div>
 <p>Non-zero class words share the <strong>high byte <code>0x9d</code></strong>; the low byte varies. A
@@ -1241,20 +1241,46 @@ carry validity/confidence information. The exact mapping, scale direction, and
 alpha semantics remain <strong>[Unresolved]</strong>.</p>
 <h3 id="146-empirical-depth-approximation-from-trailer-payloads" class="scroll-mt">14.6. Empirical depth approximation from trailer payloads</h3>
 <p>Until the trailer payload encoding is fully specified, the reference
-implementation reconstructs an approximate 33×23 depth map directly from the
-trailer records. In format version 3 trailers the records use <code>[payload word][class word]</code> order (for example at offset <code>0x98</code>); version 1 trailers use <code>[class word][payload word]</code>.</p>
-<p>For each 16-bit payload, the model treats the second payload byte as a dominant
-level lookup and the first byte as an additive offset on the 0–24 depth scale,
-with two pure saturated bands mapped to levels 0 and 24. Unknown dominant
-bytes fall back to level 12. Cells whose class word is <code>0x0000</code> are kept in
-the rendered approximation, while all other class words are rendered
-transparent. The exported approximate-depth PNG is 792×552 pixels (33×23
-cells of 24×24 pixels), with a centred filled 12-pixel-diameter coloured
-circle inside each kept cell and a transparent background elsewhere.
-For C2PA-wrapped JPEGs the depth trailer is located inside the embedded
+implementation reconstructs a calibrated 0–24 depth level for each of the 759
+cells directly from the trailer records, fitted against the recorded Camera
+Verify depth plots whose 3D detection succeeded. In format version 3 trailers
+the records use <code>[payload word][class word]</code> order (for example at offset
+<code>0x98</code>); version 1 trailers use <code>[class word][payload word]</code>.</p>
+<p>For each 16-bit payload, the model treats the second payload byte (low byte) as
+a dominant base-level lookup and the first payload byte (high byte) as an
+additive fine offset on the 0–24 depth scale, with two pure saturated bands
+mapped to levels 0 (near) and 24 (far). Unknown dominant bytes fall back to
+mid-range level 12. The normalized level is mapped onto the reversed Turbo
+colormap from section 14.5. Cells whose class word is <code>0x0000</code> are kept;
+all other class words are rendered transparent, matching the recorded plots.</p>
+<p>For the top preview, the app fits the 759 points onto a centered grid via
+<code>calculateGridLayout()</code>:</p>
+<ul>
+<li>The grid consists of 32×22 cells with 33×23 = 759 intersections. Landscape
+images use 32 columns × 22 rows; portrait images use the rotated 22×32 grid.</li>
+<li>A <code>gridRatio</code> of <code>0.95</code> is applied to the available image dimensions, and the
+cell edge <code>maxEdge</code> accounts for the outer dot diameter (2/3 of <code>maxEdge</code>) plus
+any minimum margin, so no intersection dot spills outside the image. The dot
+radius is <code>maxEdge / 3</code>.</li>
+<li>Visible cells are drawn as colored dots at their grid intersections with
+180/255 opacity over a CSS-grayscaled embedded original
+(<code>sony.original.data</code>) for C2PA-wrapped JPEGs, or over the uploaded JPEG for
+standalone JPEGs.</li>
+<li>EXIF Orientation values 1–8 rotate/mirror the depth grid and swap its
+dimensions for values 5–8, so portrait images align with the browser-displayed
+image. A Near-to-Far Turbo scale bar is rendered as the figure caption.</li>
+<li>The depth card&#39;s downloadable PNG is the top preview&#39;s depth-level overlay
+canvas, not a separate raster file: a transparent image at the displayed
+image dimensions with the visible colored depth dots at their top-preview
+grid intersections (including EXIF orientation and the same dot opacity).
+Its filename reflects those dimensions
+(<code>approximate-depth-&lt;width&gt;x&lt;height&gt;.png</code>).</li>
+</ul>
+<p>For C2PA-wrapped JPEGs, the depth trailer is located inside the embedded
 original (<code>sony.original.data</code>) by searching backwards for the
-<code>55 26 11 05 00</code> trailer magic. This is a calibrated approximation rather than
-a byte-exact specification.</p>
+<code>55 26 11 05 00</code> trailer magic. Standalone JPEGs use the target-area-8 trailer
+bytes. This is a calibrated approximation rather than a byte-exact
+specification.</p>
 <hr>
 <h2 id="15-legal-interoperability-note" class="scroll-mt">15. Legal &amp; Interoperability Note</h2>
 <p>This reverse-engineered specification is provided &quot;as is,&quot; without warranty of any kind. The authors and contributors disclaim all express and implied warranties, including warranties of accuracy, merchantability, fitness for a particular purpose, and non-infringement. You assume all risks associated with implementing, testing, or using the information contained in this document. Under no circumstances will the authors or contributors be liable for any direct, indirect, incidental, special, or consequential damages, including lost profits or data loss, resulting from the use of this specification, regardless of the legal theory or whether they were warned of the possibility of such damages.</p>

@@ -412,7 +412,8 @@
   }
 
   .top-figure {
-    width: min(532px, calc(50% - var(--bs-spacer-8)));
+    width: 100%;
+    max-width: 100%;
     margin: 0 auto;
     padding: var(--bs-spacer-8) 0 0;
   }
@@ -433,9 +434,71 @@
     box-shadow: var(--bs-shadow-sm);
   }
 
+  .depth-preview {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border-radius: var(--bs-radius-4);
+    background: #000;
+    box-shadow: var(--bs-shadow-sm);
+    line-height: 0;
+  }
+
+  .top-figure .depth-preview img {
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .depth-preview-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: grayscale(1);
+    image-orientation: from-image;
+  }
+
+  .depth-preview-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .depth-preview-caption {
+    margin-top: var(--bs-spacer-2);
+    padding: 0;
+    color: var(--bs-fg-3);
+    font: inherit;
+    font-size: var(--bs-font-size-xs);
+    text-align: left;
+  }
+
+  .depth-preview-scale {
+    display: flex;
+    flex-direction: column;
+    gap: var(--bs-spacer-1);
+    width: 100%;
+  }
+
+  .depth-scale-bar {
+    width: 100%;
+    height: 10px;
+    border: 1px solid var(--bs-border-subtle);
+    border-radius: var(--bs-radius-pill);
+  }
+
+  .depth-scale-labels {
+    display: flex;
+    justify-content: space-between;
+    color: var(--bs-fg-3);
+    font-size: var(--bs-font-size-2xs);
+  }
+
   .hero {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 50%);
     gap: var(--bs-spacer-9);
     align-items: center;
     padding: var(--bs-spacer-2) 0 var(--bs-spacer-7);
@@ -1037,21 +1100,6 @@
     margin: 0 0 var(--bs-spacer-3);
   }
 
-  .depth-approx-figure {
-    max-width: 320px;
-    margin: 0;
-    text-align: left;
-  }
-
-  .depth-approx-figure .depth-canvas {
-    width: 100%;
-    max-width: 620px;
-    margin: 0;
-    border: 1px solid var(--bs-border-subtle);
-    background: transparent;
-    image-rendering: auto;
-  }
-
   .break {
     overflow-wrap: anywhere;
     word-break: break-word;
@@ -1612,6 +1660,8 @@
 
   @media (max-width: 720px) {
     .top-figure {
+      width: 100%;
+      max-width: 100%;
       padding-top: var(--bs-spacer-5);
     }
 

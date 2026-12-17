@@ -14,6 +14,8 @@ export interface JpegInfo {
   isJpeg: boolean;
   width?: number;
   height?: number;
+  /** EXIF Orientation tag (1..8) when an APP1 Exif segment is present. */
+  orientation?: number;
   markerCount: number;
 }
 
@@ -136,6 +138,15 @@ export function scanJpeg(bytes: Uint8Array): JpegScanResult {
     if (isStartOfFrame(marker) && length >= 7) {
       info.height = (bytes[codeOffset + 4] << 8) | bytes[codeOffset + 5];
       info.width = (bytes[codeOffset + 6] << 8) | bytes[codeOffset + 7];
+    }
+
+    if (marker === 0xe1 && length >= 8) {
+      const orientation = parseExifOrientation(
+        bytes,
+        codeOffset + 3,
+        length - 2,
+      );
+      if (orientation !== undefined) info.orientation = orientation;
     }
 
     if (marker === APP11_MARKER) {
@@ -262,6 +273,52 @@ function groupFragments(
   }
 
   return groups;
+}
+
+function parseExifOrientation(
+  bytes: Uint8Array,
+  offset: number,
+  length: number,
+): number | undefined {
+  if (
+    length < 14 ||
+    bytes[offset] !== 0x45 ||
+    bytes[offset + 1] !== 0x78 ||
+    bytes[offset + 2] !== 0x69 ||
+    bytes[offset + 3] !== 0x66 ||
+    bytes[offset + 4] !== 0 ||
+    bytes[offset + 5] !== 0
+  ) {
+    return undefined;
+  }
+
+  const tiffStart = offset + 6;
+  const littleEndian =
+    bytes[tiffStart] === 0x49 && bytes[tiffStart + 1] === 0x49;
+  const bigEndian =
+    bytes[tiffStart] === 0x4d && bytes[tiffStart + 1] === 0x4d;
+  if (!littleEndian && !bigEndian) return undefined;
+
+  const end = offset + length;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (view.getUint16(tiffStart + 2, littleEndian) !== 42) return undefined;
+  const ifdOffset = view.getUint32(tiffStart + 4, littleEndian);
+  const ifdStart = tiffStart + ifdOffset;
+  if (ifdStart + 2 > end) return undefined;
+
+  const entryCount = view.getUint16(ifdStart, littleEndian);
+  for (let index = 0; index < entryCount; index += 1) {
+    const entry = ifdStart + 2 + index * 12;
+    if (entry + 12 > end) break;
+    const tag = view.getUint16(entry, littleEndian);
+    if (tag !== 0x0112) continue;
+    const type = view.getUint16(entry + 2, littleEndian);
+    const count = view.getUint32(entry + 4, littleEndian);
+    if (type !== 3 || count < 1) return undefined;
+    const orientation = view.getUint16(entry + 8, littleEndian);
+    return orientation >= 1 && orientation <= 8 ? orientation : undefined;
+  }
+  return undefined;
 }
 
 function dataOf(bytes: Uint8Array, segment: App11Segment): Uint8Array {

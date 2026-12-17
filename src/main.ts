@@ -1,6 +1,15 @@
 import "./style.css";
+import {
+  approximateDepthFromTrailer,
+  approximateDepthGridDots,
+  calculateGridLayout,
+  DEPTH_COLOR_STOPS,
+  extractJpegDepthTrailer,
+  orientedImageDimensions,
+} from "./depth";
 import { formatBytes } from "./hex";
 import { inspectMedia, type MediaInspection } from "./inspect";
+import { scanJpeg } from "./jpeg";
 import { renderInspection } from "./render";
 import type { ByteSource } from "./source";
 
@@ -26,19 +35,13 @@ app.innerHTML = `
             href="Sony Authenticity Signature 1.0 - specifications.pdf"
             download="Sony Authenticity Signature 1.0 - specifications.pdf"
             id="spec-pdf-link"
-            >(PDF)</a
-          >
+            >(PDF)
+          </a>
+          <a href="https://github.com/bgon/sony-camera-signature" >GitHub</a>
         </span>
      
       </div>
-  <figure class="top-figure">
-      <img
-        src="approximate_depth_map.png"
-        width="256"
-        alt="Approximate depth map from the trailer payload"
-      />
-      <figcaption>Approximate depth map from the trailer payload, image credits: <a href="https://alphasports.pro/the-truth-is-out-there-sony-image-verification/">Nick Didlick</a></figcaption>
-    </figure>
+  <figure class="top-figure"></figure>
     </header>
 
     <main>
@@ -111,9 +114,37 @@ specDialog?.addEventListener("click", (event) => {
   if (event.target === specDialog) closeSpecification();
 });
 
-if (window.location.hash === "#specification") {
+function openSpecificationFromHash(): boolean {
+  const hash = window.location.hash;
+  if (!hash) return false;
+  const id = decodeURIComponent(hash.slice(1));
+  if (id === "specification") {
+    openSpecification();
+    return true;
+  }
+  const target = document.getElementById(id);
+  if (!target || !specDialog || !specDialog.contains(target)) return false;
+
   openSpecification();
+  const scrollToTarget = () => {
+    const body = specDialog.querySelector<HTMLElement>(".spec-modal-body");
+    if (!body) {
+      target.scrollIntoView({ block: "start" });
+      return;
+    }
+    const top =
+      target.getBoundingClientRect().top -
+      body.getBoundingClientRect().top +
+      body.scrollTop;
+    body.scrollTop = Math.max(0, top - 16);
+  };
+  scrollToTarget();
+  requestAnimationFrame(scrollToTarget);
+  return true;
 }
+
+openSpecificationFromHash();
+window.addEventListener("hashchange", openSpecificationFromHash);
 
 let currentFileUrl: string | undefined;
 
@@ -167,7 +198,10 @@ toolbar.append(
   ),
 );
 
-async function handleFile(file: File): Promise<void> {
+async function handleFile(
+  file: File,
+  scrollToResults = false,
+): Promise<void> {
   setStatus(`Reading ${file.name}…`, "info");
 
   try {
@@ -185,11 +219,15 @@ async function handleFile(file: File): Promise<void> {
       fileName: file.name,
       fileSize: file.size,
       fileUrl: currentFileUrl,
+      getDepthPreviewCanvas: () => topFigureDepthCanvas,
     });
+    void updateTopFigurePreview(inspection, currentFileUrl);
 
     updateStatusAfterParse(inspection);
 
-    results.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (scrollToResults) {
+      results.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   } catch (error) {
     setStatus(`Could not parse this file: ${messageOf(error)}`, "error");
   }
@@ -209,6 +247,21 @@ function createSampleButton(
   return button;
 }
 
+async function loadSampleFile(
+  url: string,
+  fileName: string,
+  mimeType: string,
+  scrollToResults = true,
+): Promise<void> {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status} ${response.statusText}`);
+  }
+  const blob = await response.blob();
+  const file = new File([blob], fileName, { type: mimeType });
+  await handleFile(file, scrollToResults);
+}
+
 async function loadSample(
   button: HTMLButtonElement,
   url: string,
@@ -219,13 +272,7 @@ async function loadSample(
   setStatus(`Loading ${fileName}…`, "info");
 
   try {
-    const response = await fetch(url);
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status} ${response.statusText}`);
-    }
-    const blob = await response.blob();
-    const file = new File([blob], fileName, { type: mimeType });
-    await handleFile(file);
+    await loadSampleFile(url, fileName, mimeType);
   } catch (error) {
     setStatus(
       `Could not load ${fileName}: ${messageOf(error)}. Drag the file in instead.`,
@@ -233,6 +280,22 @@ async function loadSample(
     );
   } finally {
     button.disabled = false;
+  }
+}
+
+async function loadDefaultSample(): Promise<void> {
+  try {
+    await loadSampleFile(
+      "samples/ILCE-1M2.JPG",
+      "ILCE-1M2.JPG",
+      "image/jpeg",
+      false,
+    );
+  } catch (error) {
+    setStatus(
+      `Could not load default sample: ${messageOf(error)}. Drag a file in instead.`,
+      "warn",
+    );
   }
 }
 
@@ -297,6 +360,152 @@ function updateStatusAfterParse(inspection: MediaInspection): void {
   setStatus(`${signatureLabel} (${camera}).`, "good");
 }
 
+let topFigureObjectUrl: string | undefined;
+let topFigureDepthCanvas: HTMLCanvasElement | undefined;
+let topFigureGeneration = 0;
+
+async function updateTopFigurePreview(
+  inspection: MediaInspection,
+  uploadedImageUrl?: string,
+): Promise<void> {
+  const figure = document.querySelector<HTMLElement>(".top-figure");
+  if (!figure) return;
+  topFigureDepthCanvas = undefined;
+
+  const signature = inspection.sonySignatures[0] ?? inspection.sony;
+  const original = signature.originalData?.bytes;
+  const hasOriginal = Boolean(original && original.length > 0);
+  const trailer =
+    (hasOriginal ? extractJpegDepthTrailer(original!) : undefined) ??
+    signature.signatureDescription?.targetAreaPaths[7]?.bytes;
+  if (!trailer) return;
+  const approximation = approximateDepthFromTrailer(trailer);
+  if (!approximation) return;
+
+  const generation = ++topFigureGeneration;
+  let objectUrl: string | undefined;
+  let imageUrl: string;
+  let orientation = 1;
+  let rawWidth = 0;
+  let rawHeight = 0;
+  let altText = "JPEG with the approximate depth map overlay";
+
+  if (hasOriginal) {
+    objectUrl = URL.createObjectURL(
+      new Blob([new Uint8Array(original!)], { type: "image/jpeg" }),
+    );
+    imageUrl = objectUrl;
+    const scan = scanJpeg(original!);
+    orientation = scan.info.orientation ?? 1;
+    rawWidth = scan.info.width ?? 0;
+    rawHeight = scan.info.height ?? 0;
+    altText =
+      "Embedded original (sony.original.data) with the approximate depth map overlay";
+  } else {
+    if (!uploadedImageUrl) return;
+    imageUrl = uploadedImageUrl;
+    const info = inspection.jpeg?.info;
+    orientation = info?.orientation ?? 1;
+    rawWidth = info?.width ?? 0;
+    rawHeight = info?.height ?? 0;
+  }
+
+  try {
+    const image = await loadImageElement(imageUrl);
+    if (generation !== topFigureGeneration) {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      return;
+    }
+
+    if (rawWidth <= 0) rawWidth = image.naturalWidth;
+    if (rawHeight <= 0) rawHeight = image.naturalHeight;
+    const { width, height } = orientedImageDimensions(
+      rawWidth,
+      rawHeight,
+      orientation,
+    );
+    if (width <= 0 || height <= 0) {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      return;
+    }
+
+    const preview = document.createElement("div");
+    preview.className = "depth-preview";
+
+    const photo = document.createElement("img");
+    photo.className = "depth-preview-photo";
+    photo.src = imageUrl;
+    photo.alt = altText;
+    photo.decoding = "async";
+
+    const canvas = document.createElement("canvas");
+    canvas.className = "depth-preview-overlay";
+    canvas.width = width;
+    canvas.height = height;
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", "Approximate depth map from trailer payload");
+
+    const context = canvas.getContext("2d");
+    if (context) {
+      const layout = calculateGridLayout(width, height);
+      const dots = approximateDepthGridDots(
+        approximation,
+        width,
+        height,
+        0,
+        orientation,
+      );
+      context.globalAlpha = 180 / 255;
+      for (const dot of dots) {
+        context.beginPath();
+        context.arc(dot.x, dot.y, layout.dotRadius, 0, Math.PI * 2);
+        context.fillStyle = `rgb(${dot.rgb[0]} ${dot.rgb[1]} ${dot.rgb[2]})`;
+        context.fill();
+      }
+    }
+
+    preview.append(photo, canvas);
+    const caption = document.createElement("figcaption");
+    caption.className = "depth-preview-caption";
+    const scale = document.createElement("div");
+    scale.className = "depth-preview-scale";
+    const scaleBar = document.createElement("div");
+    scaleBar.className = "depth-scale-bar";
+    scaleBar.style.background = depthScaleGradient();
+    const labels = document.createElement("div");
+    labels.className = "depth-scale-labels";
+    const near = document.createElement("span");
+    near.textContent = "Near";
+    const far = document.createElement("span");
+    far.textContent = "Far";
+    labels.append(near, far);
+    scale.append(scaleBar, labels);
+    caption.append(scale);
+    figure.replaceChildren(preview, caption);
+    topFigureDepthCanvas = canvas;
+
+    if (topFigureObjectUrl) URL.revokeObjectURL(topFigureObjectUrl);
+    topFigureObjectUrl = objectUrl;
+  } catch {
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+  }
+}
+
+function depthScaleGradient(): string {
+  return `linear-gradient(90deg, ${DEPTH_COLOR_STOPS.map(
+    ({ offset, rgb }) => `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]}) ${offset * 100}%`,
+  ).join(", ")})`;
+}
+
+function loadImageElement(url: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error("Image could not be loaded."));
+    image.src = url;
+  });
+}
+
 function fileSource(file: File): ByteSource {
   return {
     size: file.size,
@@ -328,3 +537,5 @@ function nextFrame(): Promise<void> {
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
+
+void loadDefaultSample();

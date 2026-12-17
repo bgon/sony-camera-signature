@@ -14,6 +14,111 @@ export const DEPTH_GRID_WIDTH = 33;
 export const DEPTH_GRID_HEIGHT = 23;
 export const DEPTH_CELL_COUNT = DEPTH_GRID_WIDTH * DEPTH_GRID_HEIGHT;
 
+export interface DepthGridLayout {
+  maxEdge: number;
+  marginX: number;
+  marginY: number;
+  dotRadius: number;
+}
+
+export interface OrientedDimensions {
+  width: number;
+  height: number;
+}
+
+/** Returns the displayed dimensions after applying an EXIF orientation (1..8). */
+export function orientedImageDimensions(
+  width: number,
+  height: number,
+  orientation = 1,
+): OrientedDimensions {
+  const swap = orientation >= 5 && orientation <= 8;
+  return swap ? { width: height, height: width } : { width, height };
+}
+
+/**
+ * Calculates max square size and centered margins for the grid whose 33×23
+ * intersections match the 759 trailer payload points. Landscape images use a
+ * 32×22 grid; portrait images use the rotated 22×32 grid. Each intersection
+ * dot has diameter 2/3 of maxEdge, and the layout leaves enough room so no
+ * dot spills outside the plane dimensions. `minMargin` is the minimum
+ * clearance outside the outer dot edges.
+ */
+export function calculateGridLayout(
+  w: number,
+  h: number,
+  minMargin = 0,
+): DepthGridLayout {
+  const portrait = h > w;
+  const cols = portrait ? DEPTH_GRID_HEIGHT - 1 : DEPTH_GRID_WIDTH - 1;
+  const rows = portrait ? DEPTH_GRID_WIDTH - 1 : DEPTH_GRID_HEIGHT - 1;
+  const availableWidth = w - minMargin * 2;
+  const availableHeight = h - minMargin * 2;
+  if (availableWidth <= 0 || availableHeight <= 0) {
+    return { maxEdge: 0, marginX: w / 2, marginY: h / 2, dotRadius: 0 };
+  }
+
+  // Total span includes the grid squares plus one dot diameter (2 radii)
+  // for the outer edges.
+  const gridRatio = 0.95;
+  const effectiveCols = cols + 2 / 3;
+  const effectiveRows = rows + 2 / 3;
+  const maxEdge = Math.floor(
+    Math.min(
+      (availableWidth / effectiveCols) * gridRatio,
+      (availableHeight / effectiveRows) * gridRatio,
+    ),
+  );
+  const dotRadius = maxEdge / 3;
+  const totalGridWidth = maxEdge * cols;
+  const totalGridHeight = maxEdge * rows;
+
+  return {
+    maxEdge,
+    marginX: (w - totalGridWidth) / 2,
+    marginY: (h - totalGridHeight) / 2,
+    dotRadius,
+  };
+}
+
+export interface ApproximateDepthDot {
+  row: number;
+  column: number;
+  x: number;
+  y: number;
+  rgb: [number, number, number];
+}
+
+/**
+ * Projects the visible approximate depth cells onto the grid intersections for
+ * an image of `width` × `height` pixels after applying the EXIF orientation.
+ */
+export function approximateDepthGridDots(
+  approximation: TrailerDepthApproximation,
+  width: number,
+  height: number,
+  minMargin = 0,
+  orientation = 1,
+): ApproximateDepthDot[] {
+  const oriented = orientDepthApproximation(approximation, orientation);
+  const layout = calculateGridLayout(width, height, minMargin);
+  const dots: ApproximateDepthDot[] = [];
+  for (let row = 0; row < oriented.gridHeight; row += 1) {
+    for (let column = 0; column < oriented.gridWidth; column += 1) {
+      const index = row * oriented.gridWidth + column;
+      if (oriented.visible[index] === 0) continue;
+      dots.push({
+        row,
+        column,
+        x: layout.marginX + column * layout.maxEdge,
+        y: layout.marginY + row * layout.maxEdge,
+        rgb: depthValueToRgb(oriented.values[index]),
+      });
+    }
+  }
+  return dots;
+}
+
 /**
  * Non-zero class words share the high byte 0x9d; the low byte varies
  * (0x9a, 0x0c, 0x1c, 0x0f, 0x43, ...). Zero is the empty/invalid class.
@@ -345,21 +450,6 @@ const TRAILER_LOW_BYTE_OFFSET: readonly number[] = [
 const TRAILER_DEPTH_LEVELS = 24;
 const TRAILER_FALLBACK_LEVEL = 12;
 
-/** 24×24 transparent pixel cell with a 12×12 filled circular data point. */
-export const APPROXIMATE_DEPTH_CELL_PIXELS = 24;
-export const APPROXIMATE_DEPTH_DOT_DIAMETER = 12;
-export const APPROXIMATE_DEPTH_MAP_WIDTH =
-  DEPTH_GRID_WIDTH * APPROXIMATE_DEPTH_CELL_PIXELS; // 792
-export const APPROXIMATE_DEPTH_MAP_HEIGHT =
-  DEPTH_GRID_HEIGHT * APPROXIMATE_DEPTH_CELL_PIXELS; // 552
-
-export interface ApproximateDepthRaster {
-  width: number;
-  height: number;
-  /** RGBA pixels, transparent outside the coloured data-point circles. */
-  data: Uint8ClampedArray;
-}
-
 export interface TrailerDepthApproximation {
   /** Byte offset where the correctly ordered 759-cell grid starts. */
   gridStart: number;
@@ -372,6 +462,72 @@ export interface TrailerDepthApproximation {
    * 0 for all other class words, which should be rendered transparent.
    */
   visible: Uint8Array;
+}
+
+/**
+ * Rotates / mirrors the depth grid according to the EXIF orientation (1..8)
+ * of the displayed image so it lines up with portrait or landscape previews.
+ */
+export function orientDepthApproximation(
+  approximation: TrailerDepthApproximation,
+  orientation = 1,
+): TrailerDepthApproximation {
+  if (orientation < 2 || orientation > 8) return approximation;
+
+  const rawWidth = approximation.gridWidth;
+  const rawHeight = approximation.gridHeight;
+  const swap = orientation >= 5 && orientation <= 8;
+  const gridWidth = swap ? rawHeight : rawWidth;
+  const gridHeight = swap ? rawWidth : rawHeight;
+  const values = new Float32Array(gridWidth * gridHeight);
+  const visible = new Uint8Array(gridWidth * gridHeight);
+
+  for (let row = 0; row < rawHeight; row += 1) {
+    for (let column = 0; column < rawWidth; column += 1) {
+      let targetRow = row;
+      let targetColumn = column;
+      switch (orientation) {
+        case 2:
+          targetColumn = rawWidth - 1 - column;
+          break;
+        case 3:
+          targetRow = rawHeight - 1 - row;
+          targetColumn = rawWidth - 1 - column;
+          break;
+        case 4:
+          targetRow = rawHeight - 1 - row;
+          break;
+        case 5:
+          targetRow = column;
+          targetColumn = row;
+          break;
+        case 6:
+          targetRow = column;
+          targetColumn = rawHeight - 1 - row;
+          break;
+        case 7:
+          targetRow = rawWidth - 1 - column;
+          targetColumn = rawHeight - 1 - row;
+          break;
+        case 8:
+          targetRow = rawWidth - 1 - column;
+          targetColumn = row;
+          break;
+      }
+      const sourceIndex = row * rawWidth + column;
+      const targetIndex = targetRow * gridWidth + targetColumn;
+      values[targetIndex] = approximation.values[sourceIndex];
+      visible[targetIndex] = approximation.visible[sourceIndex];
+    }
+  }
+
+  return {
+    gridStart: approximation.gridStart,
+    gridWidth,
+    gridHeight,
+    values,
+    visible,
+  };
 }
 
 /**
@@ -404,47 +560,6 @@ export function approximateDepthFromTrailer(
     values,
     visible,
   };
-}
-
-/**
- * Rasterises an approximate depth map as a 792×552 RGBA image: each 33×23 cell
- * occupies a transparent 24×24 block containing a centred filled 12-pixel
- * diameter circle in the cell's target-scale colour. Non-visible classes stay
- * fully transparent.
- */
-export function renderApproximateDepthRaster(
-  approximation: TrailerDepthApproximation,
-): ApproximateDepthRaster {
-  const cell = APPROXIMATE_DEPTH_CELL_PIXELS;
-  const width = approximation.gridWidth * cell;
-  const height = approximation.gridHeight * cell;
-  const data = new Uint8ClampedArray(width * height * 4);
-  const radius = APPROXIMATE_DEPTH_DOT_DIAMETER / 2;
-  const radiusSquared = radius * radius;
-
-  for (let row = 0; row < approximation.gridHeight; row += 1) {
-    for (let column = 0; column < approximation.gridWidth; column += 1) {
-      const index = row * approximation.gridWidth + column;
-      if (approximation.visible[index] === 0) continue;
-      const [red, green, blue] = depthValueToRgb(approximation.values[index]);
-      const centerX = column * cell + cell / 2;
-      const centerY = row * cell + cell / 2;
-      for (let y = row * cell; y < (row + 1) * cell; y += 1) {
-        const dy = y + 0.5 - centerY;
-        for (let x = column * cell; x < (column + 1) * cell; x += 1) {
-          const dx = x + 0.5 - centerX;
-          if (dx * dx + dy * dy > radiusSquared) continue;
-          const pixel = (y * width + x) * 4;
-          data[pixel] = red;
-          data[pixel + 1] = green;
-          data[pixel + 2] = blue;
-          data[pixel + 3] = 255;
-        }
-      }
-    }
-  }
-
-  return { width, height, data };
 }
 
 const DEPTH_TRAILER_MAGIC = [0x55, 0x26, 0x11, 0x05, 0x00] as const;

@@ -3,7 +3,7 @@
 title: "Sony Authenticity Signature 1.0"
 subtitle: "Reverse-Engineered Specification"
 author: "Bertrand Gondouin"
-date: "2026-12-16"
+date: "2026-12-17"
 version: "1.0.0"
 
 # Layout & Typography
@@ -1553,7 +1553,7 @@ Observed class words include:
 | `0x9d1c` | **[Unresolved]** |
 | `0x9d43` | Rare; observed once |
 | `0xc1d8` | Rare anomaly; 8 cells in one sample |
-| `0x0000` | Invalid/empty or lowest class **[Inferred]** |
+| `0x0000` | Empty/lowest class; cells with this class are the visible points in recorded depth plots **[Observed/Inferred]** |
 
 Non-zero class words share the **high byte `0x9d`**; the low byte varies. A
 parser should therefore accept any `0x9d**` class word, not only `0x9d9a` and
@@ -1614,21 +1614,34 @@ alpha semantics remain **[Unresolved]**.
 ### 14.6. Empirical depth approximation from trailer payloads
 
 Until the trailer payload encoding is fully specified, the reference
-implementation reconstructs an approximate 33×23 depth map directly from the
-trailer records. In format version 3 trailers the records use `[payload word][class word]` order (for example at offset `0x98`); version 1 trailers use `[class word][payload word]`.
+implementation reconstructs a calibrated 0–24 depth level for each of the 759 cells. In format version 3 trailers
+the records use `[payload word][class word]` order (for example at offset
+`0x98`); version 1 trailers use `[class word][payload word]`.
 
-For each 16-bit payload, the model treats the second payload byte as a dominant
-level lookup and the first byte as an additive offset on the 0–24 depth scale,
-with two pure saturated bands mapped to levels 0 and 24. Unknown dominant
-bytes fall back to level 12. Cells whose class word is `0x0000` are kept in
-the rendered approximation, while all other class words are rendered
-transparent. The exported approximate-depth PNG is 792×552 pixels (33×23
-cells of 24×24 pixels), with a centred filled 12-pixel-diameter coloured
-circle inside each kept cell and a transparent background elsewhere.
-For C2PA-wrapped JPEGs the depth trailer is located inside the embedded
+For each 16-bit payload, the model treats the second payload byte (low byte) as
+a dominant base-level lookup and the first payload byte (high byte) as an
+additive fine offset on the 0–24 depth scale, with two pure saturated bands
+mapped to levels 0 (near) and 24 (far). Unknown dominant bytes fall back to
+mid-range level 12. The normalized level is mapped onto the reversed Turbo
+colormap from section 14.5. Cells whose class word is `0x0000` are kept;
+all other class words are rendered transparent.
+
+For the top preview, the app fits the 759 points onto a centered grid:
+
+- The grid consists of 32×22 cells with 33×23 = 759 intersections.
+- Visible cells are drawn as colored dots at their grid intersections with
+  180/255 opacity over a CSS-grayscaled embedded original
+  (`sony.original.data`) for C2PA-wrapped JPEGs, or over the uploaded JPEG for
+  standalone JPEGs.
+- EXIF Orientation values 1–8 rotate/mirror the depth grid and swap its
+  dimensions, so portrait images align with the browser-displayed
+  image.
+
+For C2PA-wrapped JPEGs, the depth trailer is located inside the embedded
 original (`sony.original.data`) by searching backwards for the
-`55 26 11 05 00` trailer magic. This is a calibrated approximation rather than
-a byte-exact specification.
+`55 26 11 05 00` trailer magic. Standalone JPEGs use the target-area-8 trailer
+bytes. This is a calibrated approximation rather than a byte-exact
+specification.
 
 ---
 
@@ -1653,5 +1666,6 @@ This is an independent project and is not affiliated with, endorsed by, or spons
 
 | Version | Date | Notes |
 |---|---|---|
-| 1.0 | 2026-12-16 | Initial reverse-engineered specification. |
+| 1.0.0 | 2026-12-16 | Initial reverse-engineered specification. |
+| 1.0.1 | 2026-12-17 | Initial reverse-engineered specification. |
 

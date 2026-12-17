@@ -31,7 +31,6 @@ import {
   depthGridToCsv,
   depthValueToRgb,
   extractJpegDepthTrailer,
-  renderApproximateDepthRaster,
   type DepthCell,
   type DepthTrailerAnalysis,
   type TrailerDepthApproximation,
@@ -43,6 +42,8 @@ export interface RenderOptions {
   fileSize: number;
   /** Object URL for the uploaded image, if available. */
   fileUrl?: string;
+  /** Returns the top preview overlay canvas containing the depth levels. */
+  getDepthPreviewCanvas?: () => HTMLCanvasElement | undefined;
 }
 
 let activeObjectUrls: string[] = [];
@@ -66,7 +67,10 @@ export function renderInspection(
 
   container.append(renderSonyPanel(inspection));
 
-  const depthAnalysis = renderDepthSection(inspection);
+  const depthAnalysis = renderDepthSection(
+    inspection,
+    options.getDepthPreviewCanvas,
+  );
   if (depthAnalysis) container.append(depthAnalysis);
 
   const nrtMeta = renderNonRealTimeMeta(inspection);
@@ -211,9 +215,9 @@ function renderSummary(
     value: string;
     tone?: Tone;
   }> = [
-    { label: "File", value: truncateMiddle(options.fileName, 48) },
-    { label: "Size", value: formatBytes(options.fileSize) },
-  ];
+      { label: "File", value: truncateMiddle(options.fileName, 48) },
+      { label: "Size", value: formatBytes(options.fileSize) },
+    ];
 
   if (inspection.kind === "jpeg" && inspection.jpeg) {
     const { info } = inspection.jpeg;
@@ -385,10 +389,10 @@ function renderSonySignatureDetails(
   const certificate = sony.certificate;
   const ownNrt = sony.nrtMetaXml
     ? summarizeNonRealTimeMeta(
-        sony.nrtMetaXml,
-        "c2pa-assertion",
-        "C2PA sony.nrt_meta.v1",
-      )
+      sony.nrtMetaXml,
+      "c2pa-assertion",
+      "C2PA sony.nrt_meta.v1",
+    )
     : undefined;
   const nrtModel =
     ownNrt?.modelName ??
@@ -409,7 +413,7 @@ function renderSonySignatureDetails(
     [
       "Signature algorithm",
       sony.signatureDescription?.signatureAlgorithm ??
-        sony.certificateDescription?.signatureAlgorithm,
+      sony.certificateDescription?.signatureAlgorithm,
     ],
     ["Signature format", sony.signatureDescription?.signatureFormat],
     ["Signing format", sony.signatureDescription?.formatVersion],
@@ -617,7 +621,10 @@ function renderTargetAreas(areas: SonyTargetArea[]): HTMLElement {
   return wrapper;
 }
 
-function renderDepthSection(inspection: MediaInspection): HTMLElement | null {
+function renderDepthSection(
+  inspection: MediaInspection,
+  getDepthPreviewCanvas?: () => HTMLCanvasElement | undefined,
+): HTMLElement | null {
   const signatures =
     inspection.sonySignatures.length > 0
       ? inspection.sonySignatures
@@ -655,7 +662,11 @@ function renderDepthSection(inspection: MediaInspection): HTMLElement | null {
       "Experimental",
       "warn",
     ),
-    renderDepthAnalysis(analysis, approximation),
+    renderDepthAnalysis(
+      analysis,
+      approximation,
+      getDepthPreviewCanvas,
+    ),
   );
   return section;
 }
@@ -663,6 +674,7 @@ function renderDepthSection(inspection: MediaInspection): HTMLElement | null {
 function renderDepthAnalysis(
   analysis: DepthTrailerAnalysis,
   approximation?: TrailerDepthApproximation,
+  getDepthPreviewCanvas?: () => HTMLCanvasElement | undefined,
 ): HTMLElement {
   const wrapper = el("div", "stack");
 
@@ -687,8 +699,8 @@ function renderDepthAnalysis(
 
   const legend = el("div", "depth-legend");
   legend.append(document.createTextNode(
-        `Cells classes:`
-      ));
+    `Cells classes:`
+  ));
   for (const entry of analysis.classCounts) {
     const item = el("span", "chip chip-neutral");
     const swatch = el("span", "depth-swatch");
@@ -702,15 +714,6 @@ function renderDepthAnalysis(
     legend.append(item);
   }
   wrapper.append(legend);
-
-  const scaleBar = el("div", "depth-scale");
-  scaleBar.style.background = depthScaleGradient();
-  const scaleLegend = el("div", "depth-scale-legend");
-  scaleLegend.append(
-    el("span", "muted", "0.0 / near"),
-    el("span", "muted", "1.0 / far"),
-  );
-  wrapper.append(scaleBar, scaleLegend);
 
   const previews = el("div", "depth-previews");
   previews.append(
@@ -762,7 +765,17 @@ function renderDepthAnalysis(
   );
 
   if (approximation) {
-    wrapper.append(renderTrailerDepthApproximation(approximation));
+    const scaleBar = el("div", "depth-scale");
+    scaleBar.style.background = depthScaleGradient();
+    const scaleLegend = el("div", "depth-scale-legend");
+    scaleLegend.append(
+      el("span", "muted", "0.0 / near"),
+      el("span", "muted", "1.0 / far"),
+    );
+    wrapper.append(scaleBar, scaleLegend);
+    wrapper.append(
+      renderTrailerDepthApproximation(approximation, getDepthPreviewCanvas),
+    );
   }
 
   return wrapper;
@@ -770,6 +783,7 @@ function renderDepthAnalysis(
 
 function renderTrailerDepthApproximation(
   approximation: TrailerDepthApproximation,
+  getDepthPreviewCanvas?: () => HTMLCanvasElement | undefined,
 ): HTMLElement {
   const section = el("div", "depth-approx");
   section.append(
@@ -777,39 +791,15 @@ function renderTrailerDepthApproximation(
     el(
       "p",
       "muted",
-      "Empirical 33×23 depth estimate reconstructed from the 16-bit trailer payload words. Cells with class word 0x0000 are kept; all other classes are rendered transparent. It is a close approximation rather than a byte-exact format specification.",
+      `Empirical 33×23 depth estimate reconstructed from the 16-bit trailer payload words (payload grid at 0x${approximation.gridStart.toString(16)}). Cells with class word 0x0000 are kept; all other classes are rendered transparent. The downloadable PNG is the top preview's depth-level overlay. It is a close approximation rather than a byte-exact format specification.`,
     ),
   );
-
-  const figure = el("figure", "depth-figure depth-approx-figure");
-  const canvas = el("canvas", "depth-canvas");
-  const raster = renderApproximateDepthRaster(approximation);
-  canvas.width = raster.width;
-  canvas.height = raster.height;
-  canvas.setAttribute("role", "img");
-  canvas.setAttribute("aria-label", "Approximate depth from trailer payload");
-  const context = canvas.getContext("2d");
-  if (context) {
-    const imageData = context.createImageData(raster.width, raster.height);
-    imageData.data.set(raster.data);
-    context.putImageData(imageData, 0, 0);
-  }
-  figure.append(
-    canvas,
-    el(
-      "figcaption",
-      undefined,
-      `Approximate depth · ${raster.width}×${raster.height} · payload grid at 0x${approximation.gridStart.toString(16)}`,
-    ),
-  );
-  section.append(figure);
 
   const actions = el("div", "actions");
   actions.append(
     downloadCanvasPngButton(
       "Download approximate depth PNG",
-      canvas,
-      "approximate-depth-792x552.png",
+      getDepthPreviewCanvas,
     ),
   );
   section.append(actions);
@@ -818,18 +808,19 @@ function renderTrailerDepthApproximation(
 
 function downloadCanvasPngButton(
   label: string,
-  canvas: HTMLCanvasElement,
-  filename: string,
+  getCanvas?: () => HTMLCanvasElement | undefined,
 ): HTMLButtonElement {
   const button = el("button", "button small", label);
   button.type = "button";
   button.addEventListener("click", () => {
+    const canvas = getCanvas?.();
+    if (!canvas) return;
     canvas.toBlob((blob) => {
       if (!blob) return;
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = filename;
+      anchor.download = `approximate-depth-${canvas.width}x${canvas.height}.png`;
       anchor.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 2000);
     }, "image/png");
@@ -1015,9 +1006,8 @@ function renderNonRealTimeMeta(inspection: MediaInspection): HTMLElement | null 
 
     const device = [entry.manufacturer, entry.modelName].filter(Boolean).join(" ");
     const video = entry.videoCodec
-      ? `${entry.videoCodec}${
-          entry.pixel ? ` · ${entry.pixel}×${entry.numOfVerticalLine ?? "?"}` : ""
-        }`
+      ? `${entry.videoCodec}${entry.pixel ? ` · ${entry.pixel}×${entry.numOfVerticalLine ?? "?"}` : ""
+      }`
       : undefined;
 
     wrapper.append(
@@ -1141,7 +1131,7 @@ function renderPreviews(
       formatBytes(original.bytes.length),
     );
     //const actions = el("div", "actions");
-   // figure.append(actions);
+    // figure.append(actions);
     grid.append(figure);
   } else if (inspection.sony.thumbnail) {
     const thumbnail = inspection.sony.thumbnail;
@@ -1292,7 +1282,7 @@ function renderDescription(description: JumbfDescription): HTMLElement {
       [
         "Toggles",
         describeToggles(description.toggles).join(", ") +
-          ` (0x${description.toggles.raw.toString(16).padStart(2, "0")})`,
+        ` (0x${description.toggles.raw.toString(16).padStart(2, "0")})`,
       ],
       ["ID", description.id],
       ["Hash", description.hash ? formatBytes(description.hash.length) : undefined],

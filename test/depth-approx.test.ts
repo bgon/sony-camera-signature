@@ -3,17 +3,17 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   analyzeDepthTrailer,
-  APPROXIMATE_DEPTH_MAP_HEIGHT,
-  APPROXIMATE_DEPTH_MAP_WIDTH,
   approximateDepthFromTrailer,
+  approximateDepthGridDots,
   approximatePayloadLevel,
+  calculateGridLayout,
   depthChannelToPgm,
   depthChannelToPpm,
   depthGridToCsv,
   depthValueToRgb,
   extractJpegDepthTrailer,
-  renderApproximateDepthRaster,
-  type TrailerDepthApproximation,
+  orientDepthApproximation,
+  orientedImageDimensions,
 } from "../src/depth";
 import { inspectMedia } from "../src/inspect";
 import { Uint8ArraySource } from "../src/source";
@@ -81,6 +81,105 @@ describe("Trailer payload depth analysis", () => {
     ).toHaveLength(760);
   });
 
+  it("calculates the centered 32×22 grid layout with 2/3-edge dot diameter", () => {
+    const layout = calculateGridLayout(1616, 1080);
+    expect(layout).toEqual({
+      maxEdge: 45,
+      marginX: 88,
+      marginY: 45,
+      dotRadius: 15,
+    });
+    expect(layout.marginX + 32 * layout.maxEdge).toBe(1616 - layout.marginX);
+    expect(layout.marginY + 22 * layout.maxEdge).toBe(1080 - layout.marginY);
+
+    // Outer dot edges stay inside the plane.
+    expect(layout.marginX - layout.dotRadius).toBeGreaterThanOrEqual(0);
+    expect(layout.marginY - layout.dotRadius).toBeGreaterThanOrEqual(0);
+    expect(1616 - layout.marginX - layout.dotRadius).toBeGreaterThanOrEqual(0);
+    expect(1080 - layout.marginY - layout.dotRadius).toBeGreaterThanOrEqual(0);
+
+    expect(calculateGridLayout(1616, 1080, 10)).toEqual({
+      maxEdge: 44,
+      marginX: 104,
+      marginY: 56,
+      dotRadius: 44 / 3,
+    });
+
+    expect(calculateGridLayout(10, 10, 6)).toEqual({
+      maxEdge: 0,
+      marginX: 5,
+      marginY: 5,
+      dotRadius: 0,
+    });
+
+    // Portrait mode swaps the grid to 22×32 cells (23×33 intersections).
+    const portrait = calculateGridLayout(1080, 1616);
+    expect(portrait).toEqual({
+      maxEdge: 45,
+      marginX: 45,
+      marginY: 88,
+      dotRadius: 15,
+    });
+    expect(portrait.marginX - portrait.dotRadius).toBeGreaterThanOrEqual(0);
+    expect(portrait.marginY - portrait.dotRadius).toBeGreaterThanOrEqual(0);
+    expect(
+      orientedImageDimensions(1616, 1080, 6),
+    ).toEqual({ width: 1080, height: 1616 });
+  });
+
+  it("rotates the depth grid and preview for EXIF portrait orientation", async () => {
+    const trailer = await embeddedTrailer();
+    const approximation = approximateDepthFromTrailer(trailer)!;
+    const oriented = orientDepthApproximation(approximation, 6);
+
+    expect(oriented.gridWidth).toBe(23);
+    expect(oriented.gridHeight).toBe(33);
+    expect(oriented.values).toHaveLength(759);
+    expect(oriented.visible).toHaveLength(759);
+    // Rotate 90° clockwise: raw (row 0, col 0) becomes (row 0, col 22).
+    expect(oriented.values[22]).toBeCloseTo(approximation.values[0], 6);
+    expect(oriented.visible[22]).toBe(approximation.visible[0]);
+    // Raw (row 1, col 0) becomes (row 0, col 21).
+    expect(oriented.values[21]).toBeCloseTo(approximation.values[33], 6);
+
+    const portraitDots = approximateDepthGridDots(
+      approximation,
+      1080,
+      1616,
+      0,
+      6,
+    );
+    expect(portraitDots).toHaveLength(255);
+    for (const dot of portraitDots) {
+      expect(dot.x).toBeGreaterThanOrEqual(45);
+      expect(dot.x).toBeLessThanOrEqual(1080 - 45);
+      expect(dot.y).toBeGreaterThanOrEqual(88);
+      expect(dot.y).toBeLessThanOrEqual(1616 - 88);
+    }
+  });
+
+  it("projects visible approximate depth cells onto the grid intersections", async () => {
+    const trailer = await embeddedTrailer();
+    const approximation = approximateDepthFromTrailer(trailer)!;
+    const layout = calculateGridLayout(1616, 1080);
+    const dots = approximateDepthGridDots(approximation, 1616, 1080);
+
+    expect(dots).toHaveLength(255);
+    for (const dot of dots) {
+      expect(dot.x).toBeCloseTo(layout.marginX + dot.column * layout.maxEdge);
+      expect(dot.y).toBeCloseTo(layout.marginY + dot.row * layout.maxEdge);
+      expect(dot.x).toBeGreaterThanOrEqual(layout.marginX);
+      expect(dot.x).toBeLessThanOrEqual(1616 - layout.marginX);
+      expect(dot.y).toBeGreaterThanOrEqual(layout.marginY);
+      expect(dot.y).toBeLessThanOrEqual(1080 - layout.marginY);
+      expect(dot.rgb).toEqual(
+        depthValueToRgb(
+          approximation.values[dot.row * approximation.gridWidth + dot.column],
+        ),
+      );
+    }
+  });
+
   it("builds the approximate depth grid and visibility mask from the trailer", async () => {
     const trailer = await embeddedTrailer();
     const analysis = analyzeDepthTrailer(trailer)!;
@@ -104,49 +203,4 @@ describe("Trailer payload depth analysis", () => {
     }
   });
 
-  it("renders 792×552 transparent cells with centred 12-pixel coloured circles", () => {
-    const values = new Float32Array(759);
-    values.fill(0.5);
-    const visible = new Uint8Array(759);
-    visible[0] = 1;
-    const approximation: TrailerDepthApproximation = {
-      gridStart: 0x98,
-      gridWidth: 33,
-      gridHeight: 23,
-      values,
-      visible,
-    };
-
-    const raster = renderApproximateDepthRaster(approximation);
-    expect(raster.width).toBe(792);
-    expect(APPROXIMATE_DEPTH_MAP_WIDTH).toBe(792);
-    expect(raster.height).toBe(552);
-    expect(APPROXIMATE_DEPTH_MAP_HEIGHT).toBe(552);
-    expect(raster.data).toHaveLength(792 * 552 * 4);
-
-    const alphaAt = (x: number, y: number) =>
-      raster.data[(y * 792 + x) * 4 + 3];
-    const pixelAt = (x: number, y: number) =>
-      Array.from(
-        raster.data.slice((y * 792 + x) * 4, (y * 792 + x) * 4 + 4),
-      );
-
-    // Cell (0,0): transparent corners and centered 12×12 circle.
-    expect(alphaAt(0, 0)).toBe(0);
-    expect(alphaAt(6, 6)).toBe(0);
-    expect(alphaAt(6, 12)).toBe(255);
-    expect(alphaAt(17, 12)).toBe(255);
-    expect(alphaAt(18, 12)).toBe(0);
-    expect(alphaAt(12, 6)).toBe(255);
-    expect(alphaAt(12, 17)).toBe(255);
-    expect(alphaAt(12, 18)).toBe(0);
-    const [red, green, blue] = depthValueToRgb(0.5);
-    expect(pixelAt(12, 12)).toEqual([red, green, blue, 255]);
-
-    // Other cells and other classes remain transparent.
-    expect(alphaAt(24 + 12, 12)).toBe(0);
-    visible[1] = 1;
-    const raster2 = renderApproximateDepthRaster({ ...approximation, visible });
-    expect(raster2.data[(12 * 792 + 36) * 4 + 3]).toBe(255);
-  });
 });

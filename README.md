@@ -10,6 +10,9 @@ See [specifications.md](specifications.md)
 ## Browser Application
 Everything runs locally in the browser. No file data is uploaded anywhere.
 
+### Demo
+[https://bgon.github.io/sony-camera-signature/](https://bgon.github.io/sony-camera-signature/)
+
 ### Quick start
 
 ```bash
@@ -17,7 +20,7 @@ npm install
 npm run dev
 ```
 
-Open the printed URL, then drop a JPEG or MP4 onto the page. Two buttons load the bundled samples:
+Drop any JPEG or MP4 onto the page, or use the sample buttons:
 
 - **Load JPEG Example** — `samples/ILCE-1M2.JPG`
 - **Load MP4 Example** — `samples/PXW-Z300.mp4`
@@ -109,9 +112,6 @@ the ISO BMFF `uuid` box with extended type
 
 
 ### Depth trailer analysis
-![Sony signature structure diagram](public/depth_trailer_analysis.png)
-
-Sensor-based depth map: [Sony's Camera Authenticity Solution report](https://cameraverify.sony.net/report/page/kKmszmMMMXgiG6ASbQ8g83ch4eAa1UiGSF09HJ2PQu6djxO459ZZxNOrSY3uT85E), image credits: [Nick Didlick Photography](https://alphasports.pro/the-truth-is-out-there-sony-image-verification/)
 
 Sony's standalone JPEG signatures carry a `0xD000`-byte trailer in target area 8.
 The current analysis finds a 759-record grid (33x23) after a short header:
@@ -125,12 +125,15 @@ The exact meaning of the class codes and byte channels is still experimental.
 The viewer exposes the inferred structure so it can be inspected and exported.
 
 The viewer also includes an **empirical trailer-payload depth approximation**.
-It reconstructs a 33x23 colorized depth map from the 16-bit payload words using
-calibration tables. The model uses the second payload byte as a base-level lookup
-and the first byte as an additive offset, with saturated zero/far bands. Only
-cells whose class word is `0x0000` are rendered; all other class words are left
-transparent, matching the final depth plot. It is a very close approximation
-rather than a byte-exact format specification.
+It reconstructs a 33x23 grid of depth values from the 16-bit payload words using
+calibration tables: the second payload byte is the base-level lookup, the first
+byte is an additive offset, and saturated near/far bands map to levels 0/24.
+Only cells whose class word is `0x0000` are rendered; other classes stay
+transparent. The top preview overlays the visible dots on a CSS-grayscaled
+version of the embedded original (C2PA-wrapped JPEG) or the uploaded standalone
+JPEG, using a centered 32x22 cell grid (33x23 intersection points), EXIF
+orientation/portrait handling, and a Near-to-Far Turbo scale bar caption. This
+is a close approximation rather than a byte-exact format specification.
 
 For C2PA-wrapped JPEGs, where target area 8 is not exposed as a standalone
 byte range, the viewer searches the embedded original (`sony.original.data`

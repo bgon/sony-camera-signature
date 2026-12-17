@@ -1,7 +1,7 @@
 {
   "name": "sony-c2pa-signature-inspector",
   "author": "Bertrand Gondouin",
-  "version": "0.1.0",
+  "version": "1.0.1",
   "description": "TypeScript browser application for inspecting and parsing Sony media signatures client-side.",
   "type": "module",
   "scripts": {
